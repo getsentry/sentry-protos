@@ -1,3 +1,9 @@
+## 0.132.0
+
+### New Features ✨
+
+- (billing) Publish low credit balance checks by @volokluev with @getsantry in [#557](https://github.com/getsentry/sentry-protos/pull/557)
+
 ## 0.131.0
 
 ### New Features ✨
