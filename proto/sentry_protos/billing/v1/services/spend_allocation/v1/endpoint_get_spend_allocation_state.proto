@@ -25,4 +25,12 @@ message GetSpendAllocationStateResponse {
   // has passed. With a snapshot_id, the base is the snapshot's organization usage,
   // returned unchanged when the contract has no spend allocations.
   sentry_protos.billing.v1.services.usage.v1.GetUsageResponse simulated_usage = 2;
+
+  repeated UnallocatedReservation unallocated_reservations = 3;
+}
+
+// Represents how much reserved quota is available for spend allocations.
+message UnallocatedReservation {
+  string line_item_uid = 1;
+  uint64 quantity = 2;
 }
