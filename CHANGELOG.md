@@ -1,3 +1,13 @@
+## 0.131.0
+
+### New Features ✨
+
+- (billing-alerts) Support credit balance thresholds by @volokluev with @getsantry in [#556](https://github.com/getsentry/sentry-protos/pull/556)
+
+### Internal Changes 🔧
+
+- (release) Bump craft to 3.9.0 and update config by @BYK with @sentry-junior in [#494](https://github.com/getsentry/sentry-protos/pull/494)
+
 ## 0.130.0
 
 ### New Features ✨
