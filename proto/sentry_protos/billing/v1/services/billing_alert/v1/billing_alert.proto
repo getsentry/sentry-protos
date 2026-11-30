@@ -6,6 +6,7 @@ import "google/protobuf/empty.proto";
 
 // Configuration persisted as JSON by the billing alert data service.
 message BillingAlertConfig {
+  // Used by reserved-volume and pay-as-you-go alerts.
   uint32 threshold_percent = 1;
   BillingAlertBudgetType budget_type = 2;
 
@@ -13,6 +14,10 @@ message BillingAlertConfig {
     LineItemUids specific_items = 3;
     google.protobuf.Empty all_items = 4;
   }
+
+  // Used by credit-balance alerts. The alert is crossed when the remaining
+  // prepaid credit balance is below this value.
+  uint64 threshold_credits = 5;
 }
 
 message BillingAlert {
@@ -30,4 +35,5 @@ enum BillingAlertBudgetType {
   BILLING_ALERT_BUDGET_TYPE_UNSPECIFIED = 0;
   BILLING_ALERT_BUDGET_TYPE_RESERVED = 1;
   BILLING_ALERT_BUDGET_TYPE_PAYG = 2;
+  BILLING_ALERT_BUDGET_TYPE_CREDIT_BALANCE = 3;
 }
