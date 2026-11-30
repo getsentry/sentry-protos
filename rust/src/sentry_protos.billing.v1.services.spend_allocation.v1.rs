@@ -54,6 +54,7 @@ pub struct GetSpendAllocationsResponse {
     #[prost(message, repeated, tag = "2")]
     pub unallocated_reservations: ::prost::alloc::vec::Vec<UnallocatedReservation>,
 }
+/// Represents how much reserved quota is available for spend allocations.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct UnallocatedReservation {
     #[prost(string, tag = "1")]
