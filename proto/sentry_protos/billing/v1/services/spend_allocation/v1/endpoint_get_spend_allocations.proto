@@ -15,6 +15,7 @@ message GetSpendAllocationsResponse {
   repeated UnallocatedReservation unallocated_reservations = 2;
 }
 
+// Represents how much reserved quota is available for spend allocations.
 message UnallocatedReservation {
   string line_item_uid = 1;
   uint64 quantity = 2;
