@@ -18,6 +18,16 @@ pub struct ContractRolledOver {
     #[prost(uint64, tag = "2")]
     pub new_contract_id: u64,
 }
+/// Records a credit check whose projected remaining balance is below its threshold.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreditBalanceBelowThreshold {
+    #[prost(uint64, tag = "1")]
+    pub contract_id: u64,
+    #[prost(sint64, tag = "2")]
+    pub remaining_credits: i64,
+    #[prost(uint64, tag = "3")]
+    pub threshold_credits: u64,
+}
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct OrganizationOverUsage {}
 /// Published when an organization's contract moves to a different package, e.g. a
@@ -53,7 +63,7 @@ pub struct EventMeta {
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct EventPayload {
-    #[prost(oneof = "event_payload::Payload", tags = "1, 2, 3, 4, 5, 6, 7, 8")]
+    #[prost(oneof = "event_payload::Payload", tags = "1, 2, 3, 4, 5, 6, 7, 8, 9")]
     pub payload: ::core::option::Option<event_payload::Payload>,
 }
 /// Nested message and enum types in `EventPayload`.
@@ -76,6 +86,8 @@ pub mod event_payload {
         BillingAlertEvaluationRequested(super::BillingAlertEvaluationRequested),
         #[prost(message, tag = "8")]
         OrganizationTrialEnded(super::OrganizationTrialEnded),
+        #[prost(message, tag = "9")]
+        CreditBalanceBelowThreshold(super::CreditBalanceBelowThreshold),
     }
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
