@@ -2,10 +2,15 @@
 /// Configuration persisted as JSON by the billing alert data service.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct BillingAlertConfig {
+    /// Used by reserved-volume and pay-as-you-go alerts.
     #[prost(uint32, tag = "1")]
     pub threshold_percent: u32,
     #[prost(enumeration = "BillingAlertBudgetType", tag = "2")]
     pub budget_type: i32,
+    /// Used by credit-balance alerts. The alert is crossed when the remaining
+    /// prepaid credit balance is below this value.
+    #[prost(uint64, tag = "5")]
+    pub threshold_credits: u64,
     #[prost(oneof = "billing_alert_config::LineItems", tags = "3, 4")]
     pub line_items: ::core::option::Option<billing_alert_config::LineItems>,
 }
@@ -41,6 +46,7 @@ pub enum BillingAlertBudgetType {
     Unspecified = 0,
     Reserved = 1,
     Payg = 2,
+    CreditBalance = 3,
 }
 impl BillingAlertBudgetType {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -52,6 +58,7 @@ impl BillingAlertBudgetType {
             Self::Unspecified => "BILLING_ALERT_BUDGET_TYPE_UNSPECIFIED",
             Self::Reserved => "BILLING_ALERT_BUDGET_TYPE_RESERVED",
             Self::Payg => "BILLING_ALERT_BUDGET_TYPE_PAYG",
+            Self::CreditBalance => "BILLING_ALERT_BUDGET_TYPE_CREDIT_BALANCE",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -60,6 +67,7 @@ impl BillingAlertBudgetType {
             "BILLING_ALERT_BUDGET_TYPE_UNSPECIFIED" => Some(Self::Unspecified),
             "BILLING_ALERT_BUDGET_TYPE_RESERVED" => Some(Self::Reserved),
             "BILLING_ALERT_BUDGET_TYPE_PAYG" => Some(Self::Payg),
+            "BILLING_ALERT_BUDGET_TYPE_CREDIT_BALANCE" => Some(Self::CreditBalance),
             _ => None,
         }
     }
