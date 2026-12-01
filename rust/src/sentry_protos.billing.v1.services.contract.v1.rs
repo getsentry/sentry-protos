@@ -421,6 +421,50 @@ pub struct SpendAllocation {
     pub quantity: u64,
     #[prost(uint64, tag = "2")]
     pub project_id: u64,
+    #[prost(enumeration = "spend_allocation::Change", tag = "3")]
+    pub change: i32,
+}
+/// Nested message and enum types in `SpendAllocation`.
+pub mod spend_allocation {
+    /// A checkout operation on the allocation. The default sets the allocation to
+    /// quantity. A contract never stores CHANGE_REMOVE. It is a request to delete the
+    /// project's allocation, and quantity is ignored.
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum Change {
+        Unspecified = 0,
+        Remove = 1,
+    }
+    impl Change {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "CHANGE_UNSPECIFIED",
+                Self::Remove => "CHANGE_REMOVE",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "CHANGE_UNSPECIFIED" => Some(Self::Unspecified),
+                "CHANGE_REMOVE" => Some(Self::Remove),
+                _ => None,
+            }
+        }
+    }
 }
 /// Allows usage beyond a reservation without PAYG charges.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
