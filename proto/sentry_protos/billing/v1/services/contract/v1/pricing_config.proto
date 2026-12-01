@@ -76,8 +76,16 @@ message Reservation {
 // Represents how much of the total reserved amount is allocated to a specific project
 // for a given line item.
 message SpendAllocation {
+  // A checkout operation on the allocation. The default sets the allocation to
+  // quantity. A contract never stores CHANGE_REMOVE. It is a request to delete the
+  // project's allocation, and quantity is ignored.
+  enum Change {
+    CHANGE_UNSPECIFIED = 0;
+    CHANGE_REMOVE = 1;
+  }
   uint64 quantity = 1;
   uint64 project_id = 2;
+  Change change = 3;
 }
 
 // Allows usage beyond a reservation without PAYG charges.
