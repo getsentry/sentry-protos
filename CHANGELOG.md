@@ -1,3 +1,9 @@
+## 0.133.0
+
+### New Features ✨
+
+- (billing-platform) Add SpendAllocation.Change enum to pricing config by @hybrendan and @claude with @getsantry in [#562](https://github.com/getsentry/sentry-protos/pull/562)
+
 ## 0.132.0
 
 ### New Features ✨
