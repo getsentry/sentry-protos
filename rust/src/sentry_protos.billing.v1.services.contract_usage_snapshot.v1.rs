@@ -54,6 +54,22 @@ pub struct CreateUsageSnapshotResponse {
     #[prost(message, optional, tag = "1")]
     pub snapshot: ::core::option::Option<UsageSnapshot>,
 }
+/// Filters contracts down to those that have a usage snapshot. It reads no
+/// snapshot, so a caller can check many contracts in one call. The caller is
+/// responsible for passing only ids it has the right to see; this endpoint does
+/// not filter by organization.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetContractIdsWithUsageSnapshotRequest {
+    #[prost(uint64, repeated, tag = "1")]
+    pub contract_ids: ::prost::alloc::vec::Vec<u64>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetContractIdsWithUsageSnapshotResponse {
+    /// The subset of the requested contract_ids that have a usage snapshot, in no
+    /// particular order. Empty when the request has no ids or none has a snapshot.
+    #[prost(uint64, repeated, tag = "1")]
+    pub contract_ids: ::prost::alloc::vec::Vec<u64>,
+}
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetUsageSnapshotRequest {
     #[prost(oneof = "get_usage_snapshot_request::Query", tags = "1, 2")]

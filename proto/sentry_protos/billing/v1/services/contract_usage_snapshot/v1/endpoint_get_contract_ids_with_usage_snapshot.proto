@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package sentry_protos.billing.v1.services.contract_usage_snapshot.v1;
+
+// Filters contracts down to those that have a usage snapshot. It reads no
+// snapshot, so a caller can check many contracts in one call. The caller is
+// responsible for passing only ids it has the right to see; this endpoint does
+// not filter by organization.
+message GetContractIdsWithUsageSnapshotRequest {
+  repeated uint64 contract_ids = 1;
+}
+
+message GetContractIdsWithUsageSnapshotResponse {
+  // The subset of the requested contract_ids that have a usage snapshot, in no
+  // particular order. Empty when the request has no ids or none has a snapshot.
+  repeated uint64 contract_ids = 1;
+}
