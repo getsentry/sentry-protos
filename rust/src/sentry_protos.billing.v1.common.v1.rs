@@ -372,6 +372,10 @@ pub struct LineItemDetails {
     /// Add a line item tag instead
     #[prost(message, optional, tag = "9")]
     pub line_item_tags: ::core::option::Option<LineItemTags>,
+    /// String used to represent this line item in API requests (ie errors, seerCredits, etc).
+    /// For consistency, it should be the pluralized form of this line item's name in camel case.
+    #[prost(string, tag = "10")]
+    pub api_name: ::prost::alloc::string::String,
 }
 /// Stripe-specific payment information for an organization.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
