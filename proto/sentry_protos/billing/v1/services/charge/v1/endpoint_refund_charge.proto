@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package sentry_protos.billing.v1.services.charge.v1;
+
+// Refunds part or all of a paid Stripe charge. The refund is recorded when
+// Stripe's charge.refunded webhook arrives, not by this call.
+message RefundChargeRequest {
+  string stripe_charge_id = 1;
+  uint64 amount_cents = 2;
+
+  // Passed to Stripe so a retried request refunds only once.
+  string idempotency_key = 3;
+}
+
+message RefundChargeResponse {
+  bool succeeded = 1;
+
+  // Stripe's id for the refund. Unset when Stripe rejected it.
+  optional string stripe_refund_id = 2;
+}
