@@ -251,6 +251,16 @@ pub struct SeerWallet {
     /// today's usage.
     #[prost(uint64, tag = "7")]
     pub credits_used_today: u64,
+    /// Held by unexpired leases: credit checks that admitted an LLM call whose
+    /// usage hasn't been reported yet. Already subtracted from the balances above
+    /// and counted in credits_used_today.
+    #[prost(uint64, tag = "8")]
+    pub leased_millicredits: u64,
+    /// Reported by LLM calls recently enough that usage data may not include it
+    /// yet. Already subtracted from the balances above and counted in
+    /// credits_used_today.
+    #[prost(uint64, tag = "9")]
+    pub pending_used_millicredits: u64,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetSeerWalletBalanceResponse {
@@ -258,4 +268,26 @@ pub struct GetSeerWalletBalanceResponse {
     /// enabled credit-only line item metering Seer, or an unlimited one.
     #[prost(message, optional, tag = "1")]
     pub wallet: ::core::option::Option<SeerWallet>,
+}
+/// Reports the credits an LLM call used and releases the lease its credit check
+/// took. The wallet counts the reported usage until usage data catches up.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RelinquishWalletLeaseRequest {
+    #[prost(uint64, tag = "1")]
+    pub organization_id: u64,
+    /// Unset for a call that took no lease. Its usage is still counted.
+    #[prost(string, optional, tag = "2")]
+    pub lease_id: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(uint64, tag = "3")]
+    pub millicredits_consumed: u64,
+    /// A Seer feature string, as recorded in LLM proxy cost data. Usage of a
+    /// feature the wallet doesn't bill is not counted.
+    #[prost(string, tag = "4")]
+    pub feature_id: ::prost::alloc::string::String,
+}
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RelinquishWalletLeaseResponse {
+    /// False when the lease expired, was already released, or never existed.
+    #[prost(bool, tag = "1")]
+    pub lease_found: bool,
 }
