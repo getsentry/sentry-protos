@@ -1122,6 +1122,34 @@ pub struct GetOrganizationsAwaitingPaymentResponse {
     #[prost(uint64, repeated, tag = "1")]
     pub organization_ids: ::prost::alloc::vec::Vec<u64>,
 }
+/// Lists an organization's paid invoices that prepaid for time on or after
+/// refund_date, with the part of each that can be refunded.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetRefundableInvoicesRequest {
+    #[prost(uint64, tag = "1")]
+    pub organization_id: u64,
+    /// The first day the customer should no longer pay for.
+    #[prost(message, optional, tag = "2")]
+    pub refund_date: ::core::option::Option<super::super::super::Date>,
+}
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RefundableInvoice {
+    #[prost(uint64, tag = "1")]
+    pub invoice_id: u64,
+    /// The prorated prepaid amount from refund_date on, including its share of
+    /// tax.
+    #[prost(uint64, tag = "2")]
+    pub amount_cents: u64,
+    /// The last day of the latest prepaid period on the invoice.
+    #[prost(message, optional, tag = "3")]
+    pub period_end: ::core::option::Option<super::super::super::Date>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetRefundableInvoicesResponse {
+    /// Only invoices with a non-zero refundable amount, newest first.
+    #[prost(message, repeated, tag = "1")]
+    pub invoices: ::prost::alloc::vec::Vec<RefundableInvoice>,
+}
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetUnchargedInvoicesRequest {
     /// Returns Invoices whose current billing period ends before this time and

@@ -358,6 +358,26 @@ pub struct RecordRefundedChargeResponse {
     #[prost(bool, tag = "1")]
     pub created: bool,
 }
+/// Refunds part or all of a paid Stripe charge. The refund is recorded when
+/// Stripe's charge.refunded webhook arrives, not by this call.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RefundChargeRequest {
+    #[prost(string, tag = "1")]
+    pub stripe_charge_id: ::prost::alloc::string::String,
+    #[prost(uint64, tag = "2")]
+    pub amount_cents: u64,
+    /// Passed to Stripe so a retried request refunds only once.
+    #[prost(string, tag = "3")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RefundChargeResponse {
+    #[prost(bool, tag = "1")]
+    pub succeeded: bool,
+    /// Stripe's id for the refund. Unset when Stripe rejected it.
+    #[prost(string, optional, tag = "2")]
+    pub stripe_refund_id: ::core::option::Option<::prost::alloc::string::String>,
+}
 /// Synchronizes a stored platform charge with the latest snapshot from
 /// Stripe. The charge is identified by `stripe_charge.id`. Fields like
 /// `paid`, `failure_code` and refund state are copied onto the stored
