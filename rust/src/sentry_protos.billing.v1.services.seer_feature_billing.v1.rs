@@ -252,15 +252,15 @@ pub struct SeerWallet {
     #[prost(uint64, tag = "7")]
     pub credits_used_today: u64,
     /// Held by unexpired leases: credit checks that admitted an LLM call whose
-    /// usage hasn't been reported yet. Already subtracted from the balances above
-    /// and counted in credits_used_today.
+    /// usage hasn't been reported yet. Rounded up to whole credits. Already
+    /// subtracted from the balances above and counted in credits_used_today.
     #[prost(uint64, tag = "8")]
-    pub leased_millicredits: u64,
+    pub leased_credits: u64,
     /// Reported by LLM calls recently enough that usage data may not include it
-    /// yet. Already subtracted from the balances above and counted in
-    /// credits_used_today.
+    /// yet. Rounded up to whole credits. Already subtracted from the balances
+    /// above and counted in credits_used_today.
     #[prost(uint64, tag = "9")]
-    pub pending_used_millicredits: u64,
+    pub pending_used_credits: u64,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetSeerWalletBalanceResponse {
