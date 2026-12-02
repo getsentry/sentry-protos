@@ -1,3 +1,9 @@
+## 0.134.0
+
+### New Features ✨
+
+- (billing-platform) Add Seer wallet leases by @volokluev with @getsantry in [#563](https://github.com/getsentry/sentry-protos/pull/563)
+
 ## 0.133.0
 
 ### New Features ✨
