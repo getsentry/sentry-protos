@@ -44,4 +44,7 @@ message StripeCharge {
   // no refunds. The list reflects the state of refunds at the time the
   // webhook was emitted.
   repeated StripeRefund refunds = 9;
+  // Stripe's "livemode" field: false when the charge was made in the test
+  // Stripe account. Unset when the producer did not read it.
+  optional bool livemode = 10;
 }

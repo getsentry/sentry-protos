@@ -2,6 +2,8 @@ syntax = "proto3";
 
 package sentry_protos.billing.v1.common.v1;
 
+import "sentry_protos/billing/v1/common/v1/stripe_environment.proto";
+
 // Stripe-specific payment information for an organization.
 message StripePaymentData {
   optional string customer_stripe_id = 1;
@@ -13,6 +15,9 @@ message StripePaymentData {
   optional uint32 exp_month = 7;
   optional uint32 exp_year = 8;
   optional string brand = 9;
+  // The Stripe account customer_stripe_id and default_payment_method_id
+  // belong to. Unset means live.
+  optional StripeEnvironment environment = 10;
 }
 
 // Payment provider configuration with support for multiple providers.

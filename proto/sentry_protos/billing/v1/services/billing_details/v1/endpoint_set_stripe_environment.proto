@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package sentry_protos.billing.v1.services.billing_details.v1;
+
+import "sentry_protos/billing/v1/common/v1/stripe_environment.proto";
+
+// Moves an organization to another Stripe account. Its Stripe customer and
+// cards only exist in the old account, so a change clears them; the next
+// payment setup creates a customer in the new account.
+message SetStripeEnvironmentRequest {
+  uint64 organization_id = 1;
+  // Must not be STRIPE_ENVIRONMENT_UNSPECIFIED.
+  sentry_protos.billing.v1.common.v1.StripeEnvironment environment = 2;
+}
+
+message SetStripeEnvironmentResponse {
+  // The environment before the request.
+  sentry_protos.billing.v1.common.v1.StripeEnvironment previous_environment = 1;
+  sentry_protos.billing.v1.common.v1.StripeEnvironment environment = 2;
+}
