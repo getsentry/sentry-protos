@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package sentry_protos.billing.v1.services.contract.v1;
+
+import "sentry_protos/billing/v1/services/contract/v1/invoice.proto";
+
+// Returns the latest paid invoice with a subscription line in a contract's
+// billing period: the invoice that prepaid the period at its current price.
+message GetActiveSubscriptionInvoiceRequest {
+  uint64 contract_id = 1;
+}
+
+message GetActiveSubscriptionInvoiceResponse {
+  // Unset when the period has no paid subscription invoice on the platform,
+  // for example when it was paid before the organization migrated.
+  optional Invoice invoice = 1;
+}

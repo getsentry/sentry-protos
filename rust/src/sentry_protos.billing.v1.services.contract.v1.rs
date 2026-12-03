@@ -1044,6 +1044,20 @@ pub struct FindInvoiceByGuidResponse {
     #[prost(uint64, optional, tag = "2")]
     pub organization_id: ::core::option::Option<u64>,
 }
+/// Returns the latest paid invoice with a subscription line in a contract's
+/// billing period: the invoice that prepaid the period at its current price.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetActiveSubscriptionInvoiceRequest {
+    #[prost(uint64, tag = "1")]
+    pub contract_id: u64,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetActiveSubscriptionInvoiceResponse {
+    /// Unset when the period has no paid subscription invoice on the platform,
+    /// for example when it was paid before the organization migrated.
+    #[prost(message, optional, tag = "1")]
+    pub invoice: ::core::option::Option<Invoice>,
+}
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetAllContractsForOrganizationRequest {
     #[prost(uint64, tag = "1")]
