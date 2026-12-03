@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package sentry_protos.billing.v1.services.seer_feature_billing.v1;
+
+// Reports the credits an LLM call used and releases the lease its credit check
+// took. The wallet counts the reported usage until usage data catches up.
+message RelinquishWalletLeaseRequest {
+  uint64 organization_id = 1;
+  // Unset for a call that took no lease. Its usage is still counted.
+  optional string lease_id = 2;
+  uint64 millicredits_consumed = 3;
+  // A Seer feature string, as recorded in LLM proxy cost data. Usage of a
+  // feature the wallet doesn't bill is not counted.
+  string feature_id = 4;
+}
+
+message RelinquishWalletLeaseResponse {
+  // False when the lease expired, was already released, or never existed.
+  bool lease_found = 1;
+}
