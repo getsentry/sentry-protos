@@ -1044,10 +1044,8 @@ pub struct FindInvoiceByGuidResponse {
     #[prost(uint64, optional, tag = "2")]
     pub organization_id: ::core::option::Option<u64>,
 }
-/// Returns the paid invoice that prepaid a contract's billing period: the
-/// invoice that opened the contract. A mid-term change opens a new contract
-/// whose invoice bills the whole period again, so this is always the latest
-/// subscription invoice for the period.
+/// Returns the latest paid invoice with a subscription line in a contract's
+/// billing period: the invoice that prepaid the period at its current price.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetActiveSubscriptionInvoiceRequest {
     #[prost(uint64, tag = "1")]
@@ -1055,10 +1053,16 @@ pub struct GetActiveSubscriptionInvoiceRequest {
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct GetActiveSubscriptionInvoiceResponse {
-    /// Unset when that invoice is unpaid or billed nothing, for example the $0
-    /// invoice that opens a contract at migration.
+    /// Unset when the period has no paid subscription invoice on the platform,
+    /// for example when it was paid before the organization migrated.
     #[prost(message, optional, tag = "1")]
     pub invoice: ::core::option::Option<Invoice>,
+    /// Whether an earlier invoice in the same period prepaid part of it, as when
+    /// a mid-term change opened the contract. The change credits the earlier
+    /// invoice instead of refunding it, so part of what the customer paid for
+    /// the period is on the earlier invoice's charge.
+    #[prost(bool, tag = "2")]
+    pub has_earlier_invoice: bool,
 }
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetAllContractsForOrganizationRequest {
