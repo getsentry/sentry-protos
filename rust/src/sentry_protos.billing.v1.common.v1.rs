@@ -373,6 +373,41 @@ pub struct LineItemDetails {
     #[prost(message, optional, tag = "9")]
     pub line_item_tags: ::core::option::Option<LineItemTags>,
 }
+/// The Stripe account an organization is billed through. Test-mode Stripe
+/// objects only exist in the test account, so every Stripe call for an
+/// organization must use the keys of its environment.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum StripeEnvironment {
+    /// The producer did not set an environment. Consumers treat this as live.
+    Unspecified = 0,
+    /// Billed through the live Stripe account. Charges move real money.
+    Live = 1,
+    /// Billed through the test Stripe account. Charges use Stripe test cards and move no money.
+    Test = 2,
+}
+impl StripeEnvironment {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "STRIPE_ENVIRONMENT_UNSPECIFIED",
+            Self::Live => "STRIPE_ENVIRONMENT_LIVE",
+            Self::Test => "STRIPE_ENVIRONMENT_TEST",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "STRIPE_ENVIRONMENT_UNSPECIFIED" => Some(Self::Unspecified),
+            "STRIPE_ENVIRONMENT_LIVE" => Some(Self::Live),
+            "STRIPE_ENVIRONMENT_TEST" => Some(Self::Test),
+            _ => None,
+        }
+    }
+}
 /// Stripe-specific payment information for an organization.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct StripePaymentData {
@@ -396,6 +431,10 @@ pub struct StripePaymentData {
     pub exp_year: ::core::option::Option<u32>,
     #[prost(string, optional, tag = "9")]
     pub brand: ::core::option::Option<::prost::alloc::string::String>,
+    /// The Stripe account customer_stripe_id and default_payment_method_id
+    /// belong to. Unset means live.
+    #[prost(enumeration = "StripeEnvironment", optional, tag = "10")]
+    pub environment: ::core::option::Option<i32>,
 }
 /// Payment provider configuration with support for multiple providers.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -1051,6 +1090,10 @@ pub struct StripeCharge {
     /// webhook was emitted.
     #[prost(message, repeated, tag = "9")]
     pub refunds: ::prost::alloc::vec::Vec<StripeRefund>,
+    /// Stripe's "livemode" field: false when the charge was made in the test
+    /// Stripe account. Unset when the producer did not read it.
+    #[prost(bool, optional, tag = "10")]
+    pub livemode: ::core::option::Option<bool>,
 }
 /// A bank can ask the customer to verify a payment before it releases the money.
 /// This carries that request and what the browser needs to answer it.

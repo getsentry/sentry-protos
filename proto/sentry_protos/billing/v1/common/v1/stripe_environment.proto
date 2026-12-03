@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package sentry_protos.billing.v1.common.v1;
+
+// The Stripe account an organization is billed through. Test-mode Stripe
+// objects only exist in the test account, so every Stripe call for an
+// organization must use the keys of its environment.
+enum StripeEnvironment {
+  // The producer did not set an environment. Consumers treat this as live.
+  STRIPE_ENVIRONMENT_UNSPECIFIED = 0;
+
+  // Billed through the live Stripe account. Charges move real money.
+  STRIPE_ENVIRONMENT_LIVE = 1;
+
+  // Billed through the test Stripe account. Charges use Stripe test cards and move no money.
+  STRIPE_ENVIRONMENT_TEST = 2;
+}
