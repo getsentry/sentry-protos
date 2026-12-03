@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package sentry_protos.billing.v1.services.contract.v1;
+
+import "sentry_protos/billing/v1/services/contract/v1/invoice.proto";
+
+// Returns the paid invoice that prepaid a contract's billing period: the
+// invoice that opened the contract. A mid-term change opens a new contract
+// whose invoice bills the whole period again, so this is always the latest
+// subscription invoice for the period.
+message GetActiveSubscriptionInvoiceRequest {
+  uint64 contract_id = 1;
+}
+
+message GetActiveSubscriptionInvoiceResponse {
+  // Unset when that invoice is unpaid or billed nothing, for example the $0
+  // invoice that opens a contract at migration.
+  optional Invoice invoice = 1;
+}
