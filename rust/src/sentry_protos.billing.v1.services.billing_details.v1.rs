@@ -102,3 +102,31 @@ pub struct GetStripePaymentDataResponse {
         super::super::super::common::v1::StripePaymentData,
     >,
 }
+/// Moves an organization to another Stripe account. Its Stripe customer and
+/// cards only exist in the old account, so a change clears them; the next
+/// payment setup creates a customer in the new account.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SetStripeEnvironmentRequest {
+    #[prost(uint64, tag = "1")]
+    pub organization_id: u64,
+    /// Must not be STRIPE_ENVIRONMENT_UNSPECIFIED.
+    #[prost(
+        enumeration = "super::super::super::common::v1::StripeEnvironment",
+        tag = "2"
+    )]
+    pub environment: i32,
+}
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SetStripeEnvironmentResponse {
+    /// The environment before the request.
+    #[prost(
+        enumeration = "super::super::super::common::v1::StripeEnvironment",
+        tag = "1"
+    )]
+    pub previous_environment: i32,
+    #[prost(
+        enumeration = "super::super::super::common::v1::StripeEnvironment",
+        tag = "2"
+    )]
+    pub environment: i32,
+}
