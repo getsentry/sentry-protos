@@ -1,3 +1,9 @@
+## 0.135.0
+
+### New Features ✨
+
+- (billing-platform) Add active subscription invoice and charge refund endpoints by @hybrendan and @claude with @getsantry in [#564](https://github.com/getsentry/sentry-protos/pull/564)
+
 ## 0.134.0
 
 ### New Features ✨
