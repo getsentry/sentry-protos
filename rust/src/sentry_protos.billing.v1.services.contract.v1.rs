@@ -1057,12 +1057,6 @@ pub struct GetActiveSubscriptionInvoiceResponse {
     /// for example when it was paid before the organization migrated.
     #[prost(message, optional, tag = "1")]
     pub invoice: ::core::option::Option<Invoice>,
-    /// Whether an earlier invoice in the same period prepaid part of it, as when
-    /// a mid-term change opened the contract. The change credits the earlier
-    /// invoice instead of refunding it, so part of what the customer paid for
-    /// the period is on the earlier invoice's charge.
-    #[prost(bool, tag = "2")]
-    pub has_earlier_invoice: bool,
 }
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetAllContractsForOrganizationRequest {
