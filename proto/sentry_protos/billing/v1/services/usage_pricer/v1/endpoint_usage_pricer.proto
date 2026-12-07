@@ -105,6 +105,14 @@ message LineItemUsageSummary {
   // toward the PAYG budget, because the line item is priced with an uncapped
   // rate (e.g. Seer seats). 0 for line items without an uncapped rate.
   uint64 uncapped_spend_cents = 11;
+
+  // Units left in the unit grants (such as subscription trials) that are active
+  // today, in the line item's units. Usage draws on them before reserved
+  // quantity. 0 when has_unlimited_grant is set.
+  uint64 remaining_granted_quantity = 12;
+
+  // True when a unit grant that is active today grants unlimited usage.
+  bool has_unlimited_grant = 13;
 }
 
 message SharedLineItemUsageSummary {

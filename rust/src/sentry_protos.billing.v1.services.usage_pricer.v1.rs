@@ -164,6 +164,14 @@ pub struct LineItemUsageSummary {
     /// rate (e.g. Seer seats). 0 for line items without an uncapped rate.
     #[prost(uint64, tag = "11")]
     pub uncapped_spend_cents: u64,
+    /// Units left in the unit grants (such as subscription trials) that are active
+    /// today, in the line item's units. Usage draws on them before reserved
+    /// quantity. 0 when has_unlimited_grant is set.
+    #[prost(uint64, tag = "12")]
+    pub remaining_granted_quantity: u64,
+    /// True when a unit grant that is active today grants unlimited usage.
+    #[prost(bool, tag = "13")]
+    pub has_unlimited_grant: bool,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct SharedLineItemUsageSummary {
