@@ -234,7 +234,8 @@ pub struct SeerWallet {
     #[prost(uint64, tag = "3")]
     pub credit_price: u64,
     /// Credits the package includes each billing period: the line item's
-    /// reserved units on the rate card.
+    /// reserved units on the rate card, plus the credits that unit grants, such
+    /// as a subscription trial, gave in the period.
     #[prost(uint64, tag = "4")]
     pub included_credits: u64,
     /// Included credits used this billing period. At most included_credits.

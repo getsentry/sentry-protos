@@ -21,7 +21,8 @@ message SeerWallet {
   // the rate card's price units (10^-11 cents).
   uint64 credit_price = 3;
   // Credits the package includes each billing period: the line item's
-  // reserved units on the rate card.
+  // reserved units on the rate card, plus the credits that unit grants, such
+  // as a subscription trial, gave in the period.
   uint64 included_credits = 4;
   // Included credits used this billing period. At most included_credits.
   uint64 included_credits_used = 5;
