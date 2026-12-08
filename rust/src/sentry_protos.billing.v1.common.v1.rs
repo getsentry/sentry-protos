@@ -825,7 +825,9 @@ impl SeatStatus {
 /// Identifies the feature responsible for Seer usage, independently of the
 /// program executing the work. Whether usage is chargeable is billing policy.
 /// Set by trusted server entrypoints; persisted attribution is preserved for
-/// subsequent operations on the same run.
+/// subsequent operations on the same run. The LLM proxy overrides the usage
+/// label for verified system and superuser work, retaining the original
+/// feature in metrics.
 /// For concrete values, the billing/proxy label is the lowercase enum name
 /// with the SEER_BILLING_FEATURE\_ prefix removed.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
@@ -875,6 +877,9 @@ pub enum SeerBillingFeature {
     InternalTooling = 36,
     IssueAutoResolution = 37,
     TelemetryClassifiers = 38,
+    /// Assigned only by the LLM proxy from the verified ViewerContext actor.
+    System = 39,
+    Superuser = 40,
 }
 impl SeerBillingFeature {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -924,6 +929,8 @@ impl SeerBillingFeature {
             Self::InternalTooling => "SEER_BILLING_FEATURE_INTERNAL_TOOLING",
             Self::IssueAutoResolution => "SEER_BILLING_FEATURE_ISSUE_AUTO_RESOLUTION",
             Self::TelemetryClassifiers => "SEER_BILLING_FEATURE_TELEMETRY_CLASSIFIERS",
+            Self::System => "SEER_BILLING_FEATURE_SYSTEM",
+            Self::Superuser => "SEER_BILLING_FEATURE_SUPERUSER",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -984,6 +991,8 @@ impl SeerBillingFeature {
             "SEER_BILLING_FEATURE_TELEMETRY_CLASSIFIERS" => {
                 Some(Self::TelemetryClassifiers)
             }
+            "SEER_BILLING_FEATURE_SYSTEM" => Some(Self::System),
+            "SEER_BILLING_FEATURE_SUPERUSER" => Some(Self::Superuser),
             _ => None,
         }
     }
