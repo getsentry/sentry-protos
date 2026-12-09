@@ -36,4 +36,7 @@ enum BillingAlertBudgetType {
   BILLING_ALERT_BUDGET_TYPE_RESERVED = 1;
   BILLING_ALERT_BUDGET_TYPE_PAYG = 2;
   BILLING_ALERT_BUDGET_TYPE_CREDIT_BALANCE = 3;
+  // Claimed once per contract when a Seer wallet auto-reload has no card on
+  // file to charge. It has no threshold or line items.
+  BILLING_ALERT_BUDGET_TYPE_SEER_WALLET_AUTO_TOP_UP_MISSING_CARD = 4;
 }

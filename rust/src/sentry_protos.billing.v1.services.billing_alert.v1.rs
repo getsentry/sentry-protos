@@ -47,6 +47,9 @@ pub enum BillingAlertBudgetType {
     Reserved = 1,
     Payg = 2,
     CreditBalance = 3,
+    /// Claimed once per contract when a Seer wallet auto-reload has no card on
+    /// file to charge. It has no threshold or line items.
+    SeerWalletAutoTopUpMissingCard = 4,
 }
 impl BillingAlertBudgetType {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -59,6 +62,9 @@ impl BillingAlertBudgetType {
             Self::Reserved => "BILLING_ALERT_BUDGET_TYPE_RESERVED",
             Self::Payg => "BILLING_ALERT_BUDGET_TYPE_PAYG",
             Self::CreditBalance => "BILLING_ALERT_BUDGET_TYPE_CREDIT_BALANCE",
+            Self::SeerWalletAutoTopUpMissingCard => {
+                "BILLING_ALERT_BUDGET_TYPE_SEER_WALLET_AUTO_TOP_UP_MISSING_CARD"
+            }
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -68,6 +74,9 @@ impl BillingAlertBudgetType {
             "BILLING_ALERT_BUDGET_TYPE_RESERVED" => Some(Self::Reserved),
             "BILLING_ALERT_BUDGET_TYPE_PAYG" => Some(Self::Payg),
             "BILLING_ALERT_BUDGET_TYPE_CREDIT_BALANCE" => Some(Self::CreditBalance),
+            "BILLING_ALERT_BUDGET_TYPE_SEER_WALLET_AUTO_TOP_UP_MISSING_CARD" => {
+                Some(Self::SeerWalletAutoTopUpMissingCard)
+            }
             _ => None,
         }
     }

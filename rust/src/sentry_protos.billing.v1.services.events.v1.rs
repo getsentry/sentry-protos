@@ -54,6 +54,13 @@ pub struct OrganizationTrialEnded {
 pub struct OrganizationTrialStarted {}
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct OrganizationUnitGrantAdded {}
+/// Records a scheduled Seer wallet auto-reload that found no card on file to
+/// charge, so the organization can be told to add one.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SeerWalletAutoTopUpMissingCard {
+    #[prost(uint64, tag = "1")]
+    pub contract_id: u64,
+}
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct EventMeta {
     #[prost(uint64, tag = "1")]
@@ -63,7 +70,7 @@ pub struct EventMeta {
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct EventPayload {
-    #[prost(oneof = "event_payload::Payload", tags = "1, 2, 3, 4, 5, 6, 7, 8, 9")]
+    #[prost(oneof = "event_payload::Payload", tags = "1, 2, 3, 4, 5, 6, 7, 8, 9, 10")]
     pub payload: ::core::option::Option<event_payload::Payload>,
 }
 /// Nested message and enum types in `EventPayload`.
@@ -88,6 +95,8 @@ pub mod event_payload {
         OrganizationTrialEnded(super::OrganizationTrialEnded),
         #[prost(message, tag = "9")]
         CreditBalanceBelowThreshold(super::CreditBalanceBelowThreshold),
+        #[prost(message, tag = "10")]
+        SeerWalletAutoTopUpMissingCard(super::SeerWalletAutoTopUpMissingCard),
     }
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
