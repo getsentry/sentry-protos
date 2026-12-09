@@ -54,6 +54,14 @@ pub struct OrganizationTrialEnded {
 pub struct OrganizationTrialStarted {}
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct OrganizationUnitGrantAdded {}
+/// Published when a contract has no capacity left for a new seat.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SeatAssignmentRefused {
+    #[prost(uint64, tag = "1")]
+    pub contract_id: u64,
+    #[prost(enumeration = "super::super::super::SeatCategory", tag = "2")]
+    pub seat_category: i32,
+}
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct EventMeta {
     #[prost(uint64, tag = "1")]
@@ -63,7 +71,7 @@ pub struct EventMeta {
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct EventPayload {
-    #[prost(oneof = "event_payload::Payload", tags = "1, 2, 3, 4, 5, 6, 7, 8, 9")]
+    #[prost(oneof = "event_payload::Payload", tags = "1, 2, 3, 4, 5, 6, 7, 8, 9, 10")]
     pub payload: ::core::option::Option<event_payload::Payload>,
 }
 /// Nested message and enum types in `EventPayload`.
@@ -88,6 +96,8 @@ pub mod event_payload {
         OrganizationTrialEnded(super::OrganizationTrialEnded),
         #[prost(message, tag = "9")]
         CreditBalanceBelowThreshold(super::CreditBalanceBelowThreshold),
+        #[prost(message, tag = "10")]
+        SeatAssignmentRefused(super::SeatAssignmentRefused),
     }
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
