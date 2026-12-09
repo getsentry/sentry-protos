@@ -57,10 +57,7 @@ pub struct OrganizationUnitGrantAdded {}
 /// Records a scheduled Seer wallet auto-reload that found no card on file to
 /// charge, so the organization can be told to add one.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct SeerWalletAutoTopUpMissingCard {
-    #[prost(uint64, tag = "1")]
-    pub contract_id: u64,
-}
+pub struct SeerWalletAutoTopUpMissingCard {}
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct EventMeta {
     #[prost(uint64, tag = "1")]
