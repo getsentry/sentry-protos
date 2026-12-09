@@ -1,3 +1,9 @@
+## 0.136.0
+
+### New Features ✨
+
+- (billing) Add system and superuser Seer usage features by @sehr-m with @getsantry in [#568](https://github.com/getsentry/sentry-protos/pull/568)
+
 ## 0.135.0
 
 ### New Features ✨
