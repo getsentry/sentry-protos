@@ -1,3 +1,9 @@
+## 0.137.0
+
+### New Features ✨
+
+- (billing-platform) Add SeatAssignmentRefused event by @noahsmartin with @getsantry in [#570](https://github.com/getsentry/sentry-protos/pull/570)
+
 ## 0.136.0
 
 ### New Features ✨
