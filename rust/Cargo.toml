@@ -1,6 +1,6 @@
 [package]
 name = "sentry_protos"
-version = "0.136.0"
+version = "0.137.0"
 edition = "2021"
 readme = "README.md"
 description = "Rust bindings for sentry-protos"
