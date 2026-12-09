@@ -47,8 +47,6 @@ pub enum BillingAlertBudgetType {
     Reserved = 1,
     Payg = 2,
     CreditBalance = 3,
-    /// Claimed once per contract when a Seer wallet auto-reload has no card on
-    /// file to charge. It has no threshold or line items.
     SeerWalletAutoTopUpMissingCard = 4,
 }
 impl BillingAlertBudgetType {
