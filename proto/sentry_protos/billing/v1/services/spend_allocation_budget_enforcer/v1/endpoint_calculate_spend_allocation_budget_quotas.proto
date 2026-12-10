@@ -11,4 +11,7 @@ message CalculateSpendAllocationBudgetQuotasRequest {
 
 message CalculateSpendAllocationBudgetQuotasResponse {
   repeated sentry_protos.billing.v1.QuotaConfig quotas = 1;
+  // Allocated line items the project still has allocation left in. The project is
+  // exempt from organization-scope quotas for these line items.
+  repeated string line_item_uids_with_remaining_allocation = 2;
 }
