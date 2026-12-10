@@ -462,3 +462,23 @@ pub struct ReleaseContractLockResponse {
     #[prost(bool, tag = "1")]
     pub released: bool,
 }
+/// Moves the billing term of an open annual contract to \[term_start, term_end).
+/// The current monthly billing period is re-anchored so that it still ends on
+/// the term end, which is when the term renews.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SetContractTermRequest {
+    #[prost(uint64, tag = "1")]
+    pub contract_id: u64,
+    /// The first day of the term. Must be on or before today.
+    #[prost(message, optional, tag = "2")]
+    pub term_start: ::core::option::Option<super::super::super::Date>,
+    /// Exclusive term end, i.e. the first day of the next term, the same
+    /// convention as PricingConfig.billing_period_end_date. Must be after today.
+    #[prost(message, optional, tag = "3")]
+    pub term_end: ::core::option::Option<super::super::super::Date>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SetContractTermResponse {
+    #[prost(message, optional, tag = "1")]
+    pub contract: ::core::option::Option<Contract>,
+}

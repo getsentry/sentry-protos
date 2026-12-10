@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package sentry_protos.billing.v1.services.contract.v2;
+
+import "sentry_protos/billing/v1/date.proto";
+import "sentry_protos/billing/v1/services/contract/v2/contract.proto";
+
+// Moves the billing term of an open annual contract to [term_start, term_end).
+// The current monthly billing period is re-anchored so that it still ends on
+// the term end, which is when the term renews.
+message SetContractTermRequest {
+  uint64 contract_id = 1;
+  // The first day of the term. Must be on or before today.
+  sentry_protos.billing.v1.Date term_start = 2;
+  // Exclusive term end, i.e. the first day of the next term, the same
+  // convention as PricingConfig.billing_period_end_date. Must be after today.
+  sentry_protos.billing.v1.Date term_end = 3;
+}
+
+message SetContractTermResponse {
+  Contract contract = 1;
+}
