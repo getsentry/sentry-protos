@@ -1,3 +1,9 @@
+## 0.138.0
+
+### New Features ✨
+
+- (billing-platform) Return line items with remaining spend allocation by @hybrendan and @claude in [#572](https://github.com/getsentry/sentry-protos/pull/572)
+
 ## 0.137.0
 
 ### New Features ✨
