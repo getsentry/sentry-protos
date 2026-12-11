@@ -14,3 +14,14 @@ message SpendAllocationUsage {
   // allocated.
   uint64 used = 4;
 }
+
+// How much of a line item's usage no project allocation covered, which the line
+// item's unallocated reserved volume supplies first.
+message UnallocatedUsage {
+  string line_item_uid = 1;
+
+  // Units used this period by projects without an allocation of the line item,
+  // plus each allocated project's usage past its allocation, in the line item's
+  // units.
+  uint64 used = 2;
+}
