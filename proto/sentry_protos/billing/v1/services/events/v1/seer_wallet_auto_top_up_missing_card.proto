@@ -1,0 +1,7 @@
+syntax = "proto3";
+
+package sentry_protos.billing.v1.services.events.v1;
+
+// Records a scheduled Seer wallet auto-reload that found no card on file to
+// charge, so the organization can be told to add one.
+message SeerWalletAutoTopUpMissingCard {}
