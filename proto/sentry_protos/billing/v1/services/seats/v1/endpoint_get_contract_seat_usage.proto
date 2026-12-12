@@ -1,0 +1,15 @@
+syntax = "proto3";
+
+package sentry_protos.billing.v1.services.seats.v1;
+
+import "sentry_protos/billing/v1/services/usage/v1/endpoint_usage.proto";
+
+// The request is sentry_protos.billing.v1.services.usage.v1.GetUsageRequest.
+message GetContractSeatUsageResponse {
+  // One entry for each of the organization's contracts whose on-demand period
+  // overlaps the request.
+  repeated sentry_protos.billing.v1.services.usage.v1.ContractSeatUsage contracts = 1;
+  // Each day's increase in its period's peak over the request, as in
+  // GetUsageResponse.seat_days, read from the same seat history.
+  repeated sentry_protos.billing.v1.services.usage.v1.DailySeatUsage seat_days = 2;
+}

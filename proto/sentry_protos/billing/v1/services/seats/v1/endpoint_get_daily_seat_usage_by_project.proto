@@ -8,6 +8,7 @@ import "sentry_protos/billing/v1/services/usage/v1/endpoint_usage.proto";
 message ProjectSeatUsage {
   uint64 project_id = 1;
   repeated sentry_protos.billing.v1.services.usage.v1.DailySeatUsage seat_days = 2;
+  repeated sentry_protos.billing.v1.services.usage.v1.ContractSeatUsage contract_seats = 3;
 }
 
 message GetDailySeatUsageByProjectResponse {

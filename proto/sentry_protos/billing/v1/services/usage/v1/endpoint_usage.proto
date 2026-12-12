@@ -30,10 +30,27 @@ message DailySeatUsage {
   repeated CategorySeatUsage seats = 2;
 }
 
+// Seats in one contract's on-demand period. Seats are priced from the most
+// seats active at the same time in one period, so this carries the period it
+// belongs to, unlike seat_days.
+message ContractSeatUsage {
+  uint64 contract_id = 1;
+  // [period_start, period_end)
+  Date period_start = 2;
+  Date period_end = 3;
+  // For each day of the period up to the request's end, the most seats of each
+  // category that were active at the same time on that day. It covers the
+  // whole period, even when the request starts later in it. Days with no
+  // active seats are omitted.
+  repeated DailySeatUsage active_by_day = 4;
+}
+
 message GetUsageResponse {
   // Usage broken down by day, each containing per-category usage.
   repeated DailyUsage days = 1;
   repeated DailySeatUsage seat_days = 3;
+  // One entry for each contract whose on-demand period overlaps the request.
+  repeated ContractSeatUsage contract_seats = 5;
 
   repeated CategorySeatUsage seats = 2 [deprecated = true]; // DEPRECATED: use seat_days
 

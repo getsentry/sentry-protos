@@ -21,6 +21,9 @@ message ProjectUsage {
   uint64 project_id = 1;
   repeated DailyUsage days = 2;
   repeated DailySeatUsage seat_days = 3;
+  // The project's seats, one entry for each contract whose on-demand period
+  // overlaps the request.
+  repeated ContractSeatUsage contract_seats = 4;
 }
 
 message GetUsageByProjectResponse {
