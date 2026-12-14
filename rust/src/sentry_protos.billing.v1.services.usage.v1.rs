@@ -29,6 +29,25 @@ pub struct DailySeatUsage {
     #[prost(message, repeated, tag = "2")]
     pub seats: ::prost::alloc::vec::Vec<CategorySeatUsage>,
 }
+/// Seats in one contract's on-demand period. Seats are priced from the most
+/// seats active at the same time in one period, so this carries the period it
+/// belongs to, unlike seat_days.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ContractSeatUsage {
+    #[prost(uint64, tag = "1")]
+    pub contract_id: u64,
+    /// \[period_start, period_end)
+    #[prost(message, optional, tag = "2")]
+    pub period_start: ::core::option::Option<super::super::super::Date>,
+    #[prost(message, optional, tag = "3")]
+    pub period_end: ::core::option::Option<super::super::super::Date>,
+    /// For each day of the period up to the request's end, the most seats of each
+    /// category that were active at the same time on that day. It covers the
+    /// whole period, even when the request starts later in it. Days with no
+    /// active seats are omitted.
+    #[prost(message, repeated, tag = "4")]
+    pub active_by_day: ::prost::alloc::vec::Vec<DailySeatUsage>,
+}
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct GetUsageResponse {
     /// Usage broken down by day, each containing per-category usage.
@@ -36,6 +55,9 @@ pub struct GetUsageResponse {
     pub days: ::prost::alloc::vec::Vec<DailyUsage>,
     #[prost(message, repeated, tag = "3")]
     pub seat_days: ::prost::alloc::vec::Vec<DailySeatUsage>,
+    /// One entry for each contract whose on-demand period overlaps the request.
+    #[prost(message, repeated, tag = "5")]
+    pub contract_seats: ::prost::alloc::vec::Vec<ContractSeatUsage>,
     /// DEPRECATED: use seat_days
     #[deprecated]
     #[prost(message, repeated, tag = "2")]
@@ -82,6 +104,10 @@ pub struct ProjectUsage {
     pub days: ::prost::alloc::vec::Vec<DailyUsage>,
     #[prost(message, repeated, tag = "3")]
     pub seat_days: ::prost::alloc::vec::Vec<DailySeatUsage>,
+    /// The project's seats, one entry for each contract whose on-demand period
+    /// overlaps the request.
+    #[prost(message, repeated, tag = "4")]
+    pub contract_seats: ::prost::alloc::vec::Vec<ContractSeatUsage>,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct GetUsageByProjectResponse {

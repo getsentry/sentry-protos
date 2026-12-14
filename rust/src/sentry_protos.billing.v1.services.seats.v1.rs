@@ -71,6 +71,18 @@ pub struct DisableSeatRequest {
     #[prost(uint64, optional, tag = "2")]
     pub contract_id: ::core::option::Option<u64>,
 }
+/// The request is sentry_protos.billing.v1.services.usage.v1.GetUsageRequest.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetContractSeatUsageResponse {
+    /// One entry for each of the organization's contracts whose on-demand period
+    /// overlaps the request.
+    #[prost(message, repeated, tag = "1")]
+    pub contracts: ::prost::alloc::vec::Vec<super::super::usage::v1::ContractSeatUsage>,
+    /// Each day's increase in its period's peak over the request, as in
+    /// GetUsageResponse.seat_days, read from the same seat history.
+    #[prost(message, repeated, tag = "2")]
+    pub seat_days: ::prost::alloc::vec::Vec<super::super::usage::v1::DailySeatUsage>,
+}
 /// Seat usage for a single project.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ProjectSeatUsage {
@@ -78,6 +90,10 @@ pub struct ProjectSeatUsage {
     pub project_id: u64,
     #[prost(message, repeated, tag = "2")]
     pub seat_days: ::prost::alloc::vec::Vec<super::super::usage::v1::DailySeatUsage>,
+    #[prost(message, repeated, tag = "3")]
+    pub contract_seats: ::prost::alloc::vec::Vec<
+        super::super::usage::v1::ContractSeatUsage,
+    >,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct GetDailySeatUsageByProjectResponse {
