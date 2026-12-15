@@ -42,6 +42,12 @@ message RolloverContractRequest {
   // Credit that the new invoice's credit-only usage takes from the ledger. At
   // most one per account_id. Written atomically with the invoice.
   repeated sentry_protos.billing.v1.services.contract.ledger.v1.LedgerWithdrawal ledger_withdrawals = 12;
+
+  // The start of the term a renewal opens, at or before the contract's end. The new
+  // contract's term and billing day anchor to it, while its usage window still opens
+  // at the contract's end. Unset starts the new term at the contract's end. Only
+  // valid on a renewal of a contract whose term end was overridden.
+  google.protobuf.Timestamp term_start = 13;
 }
 
 message RolloverContractResponse {

@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package sentry_protos.billing.v1.services.invoicer.v1;
+
+import "google/protobuf/timestamp.proto";
+
+// Ends the contract's term now and renews it at once, applying its staged pending
+// change, as the scheduled renewal would at the term end. The new term starts at
+// term_start, which may be in the past (a backdated sales deal): the new contract's
+// term and billing day anchor to it, while its usage window opens now and the usage
+// before now is settled on the invoice that closes the current contract.
+// The caller holds the organization's open-contract lock.
+message RenewContractNowRequest {
+  uint64 contract_id = 1;
+  // At or before now.
+  google.protobuf.Timestamp term_start = 2;
+}
+
+message RenewContractNowResponse {
+  // The invoice that closes the previous contract.
+  uint64 invoice_id = 1;
+}

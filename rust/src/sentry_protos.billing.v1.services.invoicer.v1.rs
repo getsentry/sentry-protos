@@ -349,3 +349,23 @@ pub struct PreviewNextInvoiceResponse {
     #[prost(uint64, tag = "2")]
     pub amount_billed_cents: u64,
 }
+/// Ends the contract's term now and renews it at once, applying its staged pending
+/// change, as the scheduled renewal would at the term end. The new term starts at
+/// term_start, which may be in the past (a backdated sales deal): the new contract's
+/// term and billing day anchor to it, while its usage window opens now and the usage
+/// before now is settled on the invoice that closes the current contract.
+/// The caller holds the organization's open-contract lock.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RenewContractNowRequest {
+    #[prost(uint64, tag = "1")]
+    pub contract_id: u64,
+    /// At or before now.
+    #[prost(message, optional, tag = "2")]
+    pub term_start: ::core::option::Option<::prost_types::Timestamp>,
+}
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RenewContractNowResponse {
+    /// The invoice that closes the previous contract.
+    #[prost(uint64, tag = "1")]
+    pub invoice_id: u64,
+}

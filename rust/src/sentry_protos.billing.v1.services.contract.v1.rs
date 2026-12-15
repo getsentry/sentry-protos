@@ -1367,6 +1367,12 @@ pub struct RolloverContractRequest {
     pub ledger_withdrawals: ::prost::alloc::vec::Vec<
         super::ledger::v1::LedgerWithdrawal,
     >,
+    /// The start of the term a renewal opens, at or before the contract's end. The new
+    /// contract's term and billing day anchor to it, while its usage window still opens
+    /// at the contract's end. Unset starts the new term at the contract's end. Only
+    /// valid on a renewal of a contract whose term end was overridden.
+    #[prost(message, optional, tag = "13")]
+    pub term_start: ::core::option::Option<::prost_types::Timestamp>,
 }
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct RolloverContractResponse {
