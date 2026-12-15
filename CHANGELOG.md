@@ -1,3 +1,9 @@
+## 0.139.0
+
+### New Features ✨
+
+- (billing-platform) Add override_term_start_ts to contract rollovers and change billing by @hybrendan and @claude with @getsantry in [#575](https://github.com/getsentry/sentry-protos/pull/575)
+
 ## 0.138.0
 
 ### New Features ✨
