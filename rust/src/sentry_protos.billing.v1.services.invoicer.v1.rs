@@ -26,6 +26,12 @@ pub struct BillContractChangeRequest {
     /// Whether the requested change should result in a new billing period.
     #[prost(bool, tag = "4")]
     pub start_new_term: bool,
+    /// The start of the new term, at or before now, for a change that takes effect
+    /// from a past date, such as a backdated sales deal. The new contract's term and
+    /// billing day anchor to it, while usage before now stays on the current contract.
+    /// Unset starts the new term now.
+    #[prost(message, optional, tag = "5")]
+    pub term_start: ::core::option::Option<::prost_types::Timestamp>,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct BillContractChangeResponse {

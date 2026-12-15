@@ -42,6 +42,11 @@ message RolloverContractRequest {
   // Credit that the new invoice's credit-only usage takes from the ledger. At
   // most one per account_id. Written atomically with the invoice.
   repeated sentry_protos.billing.v1.services.contract.ledger.v1.LedgerWithdrawal ledger_withdrawals = 12;
+
+  // The start of the fresh term an immediate rollover opens, at or before now. The
+  // new contract's term and billing day anchor to it, while its usage window still
+  // starts now. Unset anchors the fresh term to now. Only valid with immediate.
+  google.protobuf.Timestamp term_start = 13;
 }
 
 message RolloverContractResponse {

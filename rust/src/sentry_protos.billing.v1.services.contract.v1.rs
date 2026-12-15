@@ -1367,6 +1367,11 @@ pub struct RolloverContractRequest {
     pub ledger_withdrawals: ::prost::alloc::vec::Vec<
         super::ledger::v1::LedgerWithdrawal,
     >,
+    /// The start of the fresh term an immediate rollover opens, at or before now. The
+    /// new contract's term and billing day anchor to it, while its usage window still
+    /// starts now. Unset anchors the fresh term to now. Only valid with immediate.
+    #[prost(message, optional, tag = "13")]
+    pub term_start: ::core::option::Option<::prost_types::Timestamp>,
 }
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct RolloverContractResponse {
