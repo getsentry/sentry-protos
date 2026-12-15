@@ -135,6 +135,11 @@ pub struct ProvisionSalesContractRequest {
     /// Unset keeps the current prices and soft caps.
     #[prost(message, optional, tag = "8")]
     pub sales_config: ::core::option::Option<super::super::contract::v2::SalesConfig>,
+    /// With timing COTERM, the start of the deal's term, at or before now. The deal
+    /// still applies now, but in a new term anchored to this date instead of the
+    /// current one. Usage before now stays on the current contract.
+    #[prost(message, optional, tag = "9")]
+    pub override_term_start_ts: ::core::option::Option<::prost_types::Timestamp>,
     #[prost(oneof = "provision_sales_contract_request::Effective", tags = "5, 6")]
     pub effective: ::core::option::Option<provision_sales_contract_request::Effective>,
 }
