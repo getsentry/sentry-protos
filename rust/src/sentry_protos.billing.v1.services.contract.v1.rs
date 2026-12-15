@@ -1371,7 +1371,7 @@ pub struct RolloverContractRequest {
     /// new contract's term and billing day anchor to it, while its usage window still
     /// starts now. Unset anchors the fresh term to now. Only valid with immediate.
     #[prost(message, optional, tag = "13")]
-    pub term_start: ::core::option::Option<::prost_types::Timestamp>,
+    pub override_term_start_ts: ::core::option::Option<::prost_types::Timestamp>,
 }
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct RolloverContractResponse {

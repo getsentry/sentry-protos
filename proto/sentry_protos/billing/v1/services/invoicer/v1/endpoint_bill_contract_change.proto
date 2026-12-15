@@ -32,7 +32,7 @@ message BillContractChangeRequest {
   // from a past date, such as a backdated sales deal. The new contract's term and
   // billing day anchor to it, while usage before now stays on the current contract.
   // Unset starts the new term now.
-  google.protobuf.Timestamp term_start = 5;
+  google.protobuf.Timestamp override_term_start_ts = 5;
 }
 
 message BillContractChangeResponse {

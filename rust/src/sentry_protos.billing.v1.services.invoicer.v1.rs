@@ -31,7 +31,7 @@ pub struct BillContractChangeRequest {
     /// billing day anchor to it, while usage before now stays on the current contract.
     /// Unset starts the new term now.
     #[prost(message, optional, tag = "5")]
-    pub term_start: ::core::option::Option<::prost_types::Timestamp>,
+    pub override_term_start_ts: ::core::option::Option<::prost_types::Timestamp>,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct BillContractChangeResponse {

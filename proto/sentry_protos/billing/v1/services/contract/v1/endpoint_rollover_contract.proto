@@ -46,7 +46,7 @@ message RolloverContractRequest {
   // The start of the fresh term an immediate rollover opens, at or before now. The
   // new contract's term and billing day anchor to it, while its usage window still
   // starts now. Unset anchors the fresh term to now. Only valid with immediate.
-  google.protobuf.Timestamp term_start = 13;
+  google.protobuf.Timestamp override_term_start_ts = 13;
 }
 
 message RolloverContractResponse {
