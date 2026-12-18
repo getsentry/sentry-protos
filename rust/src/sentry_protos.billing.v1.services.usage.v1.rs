@@ -48,7 +48,6 @@ pub struct GetUsageResponse {
     pub last_usage_ts: ::core::option::Option<::prost_types::Timestamp>,
 }
 /// Only send filters to services that support them. Older services ignore them.
-#[derive(Eq, Hash)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct UsageFilter {
     /// A record must match every tag in this list.
@@ -56,7 +55,6 @@ pub struct UsageFilter {
     #[prost(message, repeated, tag = "1")]
     pub all_of: ::prost::alloc::vec::Vec<super::super::super::UsageTag>,
 }
-#[derive(Eq, Hash)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct GetUsageRequest {
     #[prost(uint64, tag = "1")]
@@ -74,7 +72,6 @@ pub struct GetUsageRequest {
     #[prost(message, repeated, tag = "6")]
     pub filters: ::prost::alloc::vec::Vec<UsageFilter>,
 }
-#[derive(Eq, Hash)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct GetUsageByProjectRequest {
     #[prost(uint64, tag = "1")]

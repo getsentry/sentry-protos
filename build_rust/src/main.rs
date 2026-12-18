@@ -43,19 +43,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let proto_files: Vec<PathBuf> = find_proto_files(proto_dir, build_unstable).collect();
 
-    // Prost skips Eq and Hash for repeated messages. Preserve both on usage requests.
-    let usage = ".sentry_protos.billing.v1.services.usage.v1";
-    let mut builder = tonic_prost_build::configure();
-    for message in ["UsageFilter", "GetUsageRequest", "GetUsageByProjectRequest"] {
-        builder = builder.message_attribute(format!("{usage}.{message}"), "#[derive(Eq, Hash)]");
-    }
-
     // Compile proto files and generate a module include file.
     // prost-build's include_file generates properly nested `pub mod`
     // declarations that mirror the proto package hierarchy, ensuring
     // prost's `super::` references resolve correctly.
     println!("Generating proto bindings");
-    builder
+    tonic_prost_build::configure()
         .emit_rerun_if_changed(false)
         .out_dir("./rust/src")
         .include_file("_include.rs")
