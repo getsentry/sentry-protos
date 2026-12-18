@@ -1,9 +1,9 @@
 syntax = "proto3";
 
-package sentry_protos.billing.v1.services.engagement.v1;
+package sentry_protos.billing.v1.services.promo_code.v1;
 
 import "google/protobuf/timestamp.proto";
-import "sentry_protos/billing/v1/services/engagement/v1/promo_code.proto";
+import "sentry_protos/billing/v1/services/promo_code/v1/promo_code.proto";
 
 message CreatePromoCodesRequest {
   repeated string codes = 1;

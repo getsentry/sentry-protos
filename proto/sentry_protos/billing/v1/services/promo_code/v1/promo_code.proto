@@ -1,6 +1,6 @@
 syntax = "proto3";
 
-package sentry_protos.billing.v1.services.engagement.v1;
+package sentry_protos.billing.v1.services.promo_code.v1;
 
 enum PromoCodeCreditType {
   PROMO_CODE_CREDIT_TYPE_UNSPECIFIED = 0;
