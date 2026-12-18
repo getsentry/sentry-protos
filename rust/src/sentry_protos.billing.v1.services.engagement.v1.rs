@@ -63,7 +63,7 @@ pub struct GetMonetaryGrantsRequest {
     pub contract_id: u64,
     /// UTC date for balance eligibility. Defaults to today.
     #[prost(message, optional, tag = "2")]
-    pub as_of: ::core::option::Option<super::super::super::Date>,
+    pub effective_date: ::core::option::Option<super::super::super::Date>,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct GetMonetaryGrantsResponse {
@@ -675,7 +675,7 @@ pub struct GetContractBalanceRequest {
     pub contract_id: u64,
     /// UTC date for balance eligibility. Defaults to today.
     #[prost(message, optional, tag = "2")]
-    pub as_of: ::core::option::Option<super::super::super::Date>,
+    pub effective_date: ::core::option::Option<super::super::super::Date>,
 }
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetContractBalanceResponse {
@@ -864,7 +864,7 @@ pub struct StageRolloverBalanceRequest {
     pub amount_used_cents: u64,
     /// UTC date for balance eligibility. Defaults to today.
     #[prost(message, optional, tag = "3")]
-    pub as_of: ::core::option::Option<super::super::super::Date>,
+    pub effective_date: ::core::option::Option<super::super::super::Date>,
 }
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct StageRolloverBalanceResponse {}
@@ -876,7 +876,7 @@ pub struct StageRolloverMonetaryGrantsRequest {
     pub balance_cents_used: u64,
     /// UTC date for balance eligibility. Defaults to today.
     #[prost(message, optional, tag = "3")]
-    pub as_of: ::core::option::Option<super::super::super::Date>,
+    pub effective_date: ::core::option::Option<super::super::super::Date>,
 }
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct StageRolloverMonetaryGrantsResponse {}

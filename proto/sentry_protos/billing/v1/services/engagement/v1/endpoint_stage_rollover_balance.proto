@@ -15,7 +15,7 @@ message StageRolloverBalanceRequest {
   uint64 amount_used_cents = 2;
 
   // UTC date for balance eligibility. Defaults to today.
-  sentry_protos.billing.v1.Date as_of = 3;
+  sentry_protos.billing.v1.Date effective_date = 3;
 }
 
 message StageRolloverBalanceResponse {}
