@@ -47,7 +47,17 @@ pub struct GetUsageResponse {
     #[prost(message, optional, tag = "4")]
     pub last_usage_ts: ::core::option::Option<::prost_types::Timestamp>,
 }
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+/// Only send filters to services that support them. Older services ignore them.
+#[derive(Eq, Hash)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct UsageFilter {
+    /// A record must match every tag in this list.
+    /// Services must reject empty lists and unsupported keys.
+    #[prost(message, repeated, tag = "1")]
+    pub all_of: ::prost::alloc::vec::Vec<super::super::super::UsageTag>,
+}
+#[derive(Eq, Hash)]
+#[derive(Clone, PartialEq, ::prost::Message)]
 pub struct GetUsageRequest {
     #[prost(uint64, tag = "1")]
     pub organization_id: u64,
@@ -59,8 +69,13 @@ pub struct GetUsageRequest {
     /// When empty, usage for all categories is returned.
     #[prost(enumeration = "super::super::super::DataCategory", repeated, tag = "4")]
     pub categories: ::prost::alloc::vec::Vec<i32>,
+    /// Include usage matching any filter, counting each record once.
+    /// An empty list applies no tag filtering.
+    #[prost(message, repeated, tag = "6")]
+    pub filters: ::prost::alloc::vec::Vec<UsageFilter>,
 }
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+#[derive(Eq, Hash)]
+#[derive(Clone, PartialEq, ::prost::Message)]
 pub struct GetUsageByProjectRequest {
     #[prost(uint64, tag = "1")]
     pub organization_id: u64,
@@ -72,6 +87,10 @@ pub struct GetUsageByProjectRequest {
     /// When empty, usage for all categories is returned.
     #[prost(enumeration = "super::super::super::DataCategory", repeated, tag = "4")]
     pub categories: ::prost::alloc::vec::Vec<i32>,
+    /// Include usage matching any filter, counting each record once.
+    /// An empty list applies no tag filtering.
+    #[prost(message, repeated, tag = "6")]
+    pub filters: ::prost::alloc::vec::Vec<UsageFilter>,
 }
 /// Usage for a single project, broken down by day and category.
 #[derive(Clone, PartialEq, ::prost::Message)]
