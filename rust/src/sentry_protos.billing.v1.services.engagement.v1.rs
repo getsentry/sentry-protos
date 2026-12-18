@@ -320,6 +320,77 @@ pub struct AddUnitGrantRequest {
 }
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct AddUnitGrantResponse {}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PromoCodeData {
+    #[prost(uint64, tag = "1")]
+    pub id: u64,
+    #[prost(string, tag = "2")]
+    pub code: ::prost::alloc::string::String,
+    /// Monetary credit in cents.
+    #[prost(uint64, tag = "3")]
+    pub amount: u64,
+    #[prost(uint64, optional, tag = "4")]
+    pub trial_days: ::core::option::Option<u64>,
+    #[prost(uint64, tag = "5")]
+    pub duration: u64,
+    #[prost(enumeration = "PromoCodeCreditType", tag = "6")]
+    pub credit_type: i32,
+    #[prost(bool, tag = "7")]
+    pub new_only: bool,
+    #[prost(uint64, tag = "8")]
+    pub max_claims: u64,
+    #[prost(uint64, tag = "9")]
+    pub num_claims: u64,
+    #[prost(string, optional, tag = "10")]
+    pub campaign: ::core::option::Option<::prost::alloc::string::String>,
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum PromoCodeCreditType {
+    Unspecified = 0,
+    /// A one-time contract balance credit, carried across invoices until used.
+    Balance = 1,
+    /// A credit re-applied to each of the next duration invoices.
+    Recurring = 2,
+}
+impl PromoCodeCreditType {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "PROMO_CODE_CREDIT_TYPE_UNSPECIFIED",
+            Self::Balance => "PROMO_CODE_CREDIT_TYPE_BALANCE",
+            Self::Recurring => "PROMO_CODE_CREDIT_TYPE_RECURRING",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "PROMO_CODE_CREDIT_TYPE_UNSPECIFIED" => Some(Self::Unspecified),
+            "PROMO_CODE_CREDIT_TYPE_BALANCE" => Some(Self::Balance),
+            "PROMO_CODE_CREDIT_TYPE_RECURRING" => Some(Self::Recurring),
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ClaimPromoCodeRequest {
+    #[prost(string, tag = "1")]
+    pub code: ::prost::alloc::string::String,
+    #[prost(uint64, tag = "2")]
+    pub user_id: u64,
+    /// An organization may not exist yet when claiming during signup.
+    #[prost(uint64, optional, tag = "3")]
+    pub organization_id: ::core::option::Option<u64>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ClaimPromoCodeResponse {
+    /// Absent when the code does not exist or the claim was rejected.
+    #[prost(message, optional, tag = "1")]
+    pub promo_code: ::core::option::Option<PromoCodeData>,
+}
 /// Assigns a previously staged rollover balance to the new contract, completing
 /// the rollover started by StageRolloverBalance. Balance changes are allowed after
 /// a Balance is committed.
@@ -506,6 +577,38 @@ pub struct CreateGrantRequest {
 pub struct CreateGrantResponse {
     #[prost(bool, tag = "1")]
     pub created: bool,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreatePromoCodesRequest {
+    #[prost(string, repeated, tag = "1")]
+    pub codes: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Monetary credit in cents.
+    #[prost(uint64, tag = "2")]
+    pub amount: u64,
+    #[prost(uint64, optional, tag = "3")]
+    pub trial_days: ::core::option::Option<u64>,
+    /// When absent, the service defaults to 1 invoice.
+    #[prost(uint64, optional, tag = "4")]
+    pub duration: ::core::option::Option<u64>,
+    /// Zero means unlimited claims.
+    #[prost(uint64, tag = "5")]
+    pub max_claims: u64,
+    #[prost(bool, tag = "6")]
+    pub new_only: bool,
+    #[prost(string, optional, tag = "7")]
+    pub campaign: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(message, optional, tag = "8")]
+    pub date_expires: ::core::option::Option<::prost_types::Timestamp>,
+    /// When absent, the service defaults to true.
+    #[prost(bool, optional, tag = "9")]
+    pub active: ::core::option::Option<bool>,
+    #[prost(uint64, optional, tag = "10")]
+    pub user_id: ::core::option::Option<u64>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreatePromoCodesResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub promo_codes: ::prost::alloc::vec::Vec<PromoCodeData>,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CreateRecurringCreditRequest {
@@ -718,6 +821,17 @@ pub struct GetEffectiveGrantsResponse {
     /// Grants with counter-chains collapsed, sorted by drain priority.
     #[prost(message, repeated, tag = "1")]
     pub effective_grants: ::prost::alloc::vec::Vec<EffectiveGrant>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetPromoCodeRequest {
+    #[prost(string, tag = "1")]
+    pub code: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetPromoCodeResponse {
+    /// Absent when no active, unexpired code with available claims matches.
+    #[prost(message, optional, tag = "1")]
+    pub promo_code: ::core::option::Option<PromoCodeData>,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetRecurringCreditsRequest {
