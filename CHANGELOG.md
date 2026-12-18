@@ -1,3 +1,9 @@
+## 0.140.0
+
+### New Features ✨
+
+- (billing) Filter usage by tag within each data category by @Zylphrex with @getsantry in [#577](https://github.com/getsentry/sentry-protos/pull/577)
+
 ## 0.139.0
 
 ### New Features ✨
