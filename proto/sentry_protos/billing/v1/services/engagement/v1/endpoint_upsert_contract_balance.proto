@@ -2,6 +2,8 @@ syntax = "proto3";
 
 package sentry_protos.billing.v1.services.engagement.v1;
 
+import "sentry_protos/billing/v1/date.proto";
+
 message UpsertContractBalanceRequest {
   uint64 contract_id = 1;
 
@@ -13,6 +15,9 @@ message UpsertContractBalanceRequest {
     uint64 previous_contract_id = 3;
     bool previous_contract_does_not_exist = 4;
   }
+
+  // First UTC day this one-time credit is unavailable. Omit for permanent credit.
+  sentry_protos.billing.v1.Date expires_at = 5;
 }
 
 message UpsertContractBalanceResponse {
