@@ -15,9 +15,9 @@ message GetUsageByProjectRequest {
   // When empty, usage for all categories is returned.
   repeated DataCategory categories = 4;
 
-  // Include usage matching any filter, counting each record once.
-  // An empty list applies no tag filtering.
-  repeated UsageFilter filters = 6;
+  // Each entry narrows usage for one category. Other selected categories
+  // remain unfiltered. Services must reject duplicate entries for a category.
+  repeated CategoryTagFilter filters = 6;
 }
 
 // Usage for a single project, broken down by day and category.

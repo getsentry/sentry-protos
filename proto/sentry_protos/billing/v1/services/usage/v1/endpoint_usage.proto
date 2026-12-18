@@ -45,20 +45,29 @@ message GetUsageResponse {
   optional google.protobuf.Timestamp last_usage_ts = 4;
 }
 
-// Only send filters to services that support them. Older services ignore them.
 message UsageFilter {
-  // A usage record must match every tag within a filter (AND) and at
-  // least one of the supplied filters (OR). Matching records are counted once.
+  // A usage record must match every tag in this list (AND).
+  // Within a category, matching any one of its tag filters is sufficient (OR).
   //
-  // For example, given two filters:
+  // For example, given two filters for Seer credits:
   //   - all_of: [feature=automations, attribution_id=A]
   //   - all_of: [run_group_id=B]
   //
   // The resulting condition is:
   //   (feature=automations AND attribution_id=A) OR run_group_id=B
   //
-  // Services must reject empty lists and unsupported keys.
+  // Services must reject empty lists and keys unsupported by the category.
   repeated UsageTag all_of = 1;
+}
+
+// Only send filters to services that support them. Older services ignore them.
+message CategoryTagFilter {
+  // Required. Must be one of the categories selected by the request.
+  DataCategory category = 1;
+
+  // Include usage matching any of these filters, counting each record once.
+  // Services must reject an empty list.
+  repeated UsageFilter tag_filters = 2;
 }
 
 message GetUsageRequest {
@@ -70,7 +79,7 @@ message GetUsageRequest {
   // When empty, usage for all categories is returned.
   repeated DataCategory categories = 4;
 
-  // Include usage matching any filter, counting each record once.
-  // An empty list applies no tag filtering.
-  repeated UsageFilter filters = 6;
+  // Each entry narrows usage for one category. Other selected categories
+  // remain unfiltered. Services must reject duplicate entries for a category.
+  repeated CategoryTagFilter filters = 6;
 }
