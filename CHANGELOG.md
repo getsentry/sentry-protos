@@ -1,3 +1,13 @@
+## 0.141.0
+
+### New Features ✨
+
+- (billing-platform) Add PromoCodeService protobufs by @hybrendan with @getsantry in [#578](https://github.com/getsentry/sentry-protos/pull/578)
+
+### Internal Changes 🔧
+
+- (craft) Stop publishing to internal pypi by @joshuarli with @sentry-junior in [#576](https://github.com/getsentry/sentry-protos/pull/576)
+
 ## 0.140.0
 
 ### New Features ✨
