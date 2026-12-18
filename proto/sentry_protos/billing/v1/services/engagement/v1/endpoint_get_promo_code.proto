@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package sentry_protos.billing.v1.services.engagement.v1;
+
+import "sentry_protos/billing/v1/services/engagement/v1/promo_code.proto";
+
+message GetPromoCodeRequest {
+  string code = 1;
+}
+
+message GetPromoCodeResponse {
+  // Absent when no active, unexpired code with available claims matches.
+  PromoCodeData promo_code = 1;
+}
