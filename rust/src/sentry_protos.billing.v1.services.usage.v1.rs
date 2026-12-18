@@ -50,7 +50,17 @@ pub struct GetUsageResponse {
 /// Only send filters to services that support them. Older services ignore them.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct UsageFilter {
-    /// A record must match every tag in this list.
+    /// A usage record must match every tag within a filter (AND) and at
+    /// least one of the supplied filters (OR). Matching records are counted once.
+    ///
+    /// For example, given two filters:
+    ///
+    /// * all_of: \[feature=automations, attribution_id=A\]
+    /// * all_of: \[run_group_id=B\]
+    ///
+    /// The resulting condition is:
+    /// (feature=automations AND attribution_id=A) OR run_group_id=B
+    ///
     /// Services must reject empty lists and unsupported keys.
     #[prost(message, repeated, tag = "1")]
     pub all_of: ::prost::alloc::vec::Vec<super::super::super::UsageTag>,
