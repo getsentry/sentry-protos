@@ -2,9 +2,14 @@ syntax = "proto3";
 
 package sentry_protos.billing.v1.services.engagement.v1;
 
+import "sentry_protos/billing/v1/date.proto";
+
 message StageRolloverMonetaryGrantsRequest {
   uint64 previous_contract_id = 1;
   uint64 balance_cents_used = 2;
+
+  // UTC date for balance eligibility. Defaults to today.
+  sentry_protos.billing.v1.Date as_of = 3;
 }
 
 message StageRolloverMonetaryGrantsResponse {}

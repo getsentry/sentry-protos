@@ -2,6 +2,8 @@ syntax = "proto3";
 
 package sentry_protos.billing.v1.services.engagement.v1;
 
+import "sentry_protos/billing/v1/date.proto";
+
 // Creates a staged balance carrying over the previous contract's remaining
 // balance (minus the amount used) and marks the previous contract's balance as
 // rolled over. No further Balance changes are allowed once a Balance is staged.
@@ -11,6 +13,9 @@ message StageRolloverBalanceRequest {
 
   // Amount used in the previous contract that will be subtracted when carrying over the balance.
   uint64 amount_used_cents = 2;
+
+  // UTC date for balance eligibility. Defaults to today.
+  sentry_protos.billing.v1.Date as_of = 3;
 }
 
 message StageRolloverBalanceResponse {}
