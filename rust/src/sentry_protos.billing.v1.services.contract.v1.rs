@@ -883,15 +883,41 @@ pub struct AddUserConfigsResponse {
 /// would still break old worker instances mid-deploy. The Python-side
 /// surface has been generalized (charge_lock_inactive predicate,
 /// CHARGE_LOCK_DURATION constant) to reflect the shared semantics.
-#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ClaimChargeLockRequest {
     #[prost(uint64, tag = "1")]
     pub invoice_id: u64,
+    /// Also take a claim that is still active, but only when Pay Now holds it
+    /// for this PaymentIntent (see SetChargeLockPaymentIntentRequest). The caller
+    /// must have canceled the intent on Stripe first, so it can no longer take
+    /// money. A claim held by anyone else is never taken.
+    #[prost(string, optional, tag = "2")]
+    pub replace_payment_intent_id: ::core::option::Option<
+        ::prost::alloc::string::String,
+    >,
+    /// Also take a claim that is still active, but only when no Pay Now has
+    /// recorded an intent for it (see SetChargeLockPaymentIntentRequest). For a
+    /// caller that knows the holder is done, such as a payment parked on 3D
+    /// Secure that has since failed. Checked in the same write as the claim, so
+    /// a Pay Now that records its intent first keeps the claim.
+    #[prost(bool, tag = "3")]
+    pub replace_unrecorded_claim: bool,
 }
-#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ClaimChargeLockResponse {
     #[prost(bool, tag = "1")]
     pub updated: bool,
+    /// The time written as the claim. Set only when updated is true. Pass it to
+    /// SetChargeLockPaymentIntentRequest to record which PaymentIntent the claim
+    /// is for.
+    #[prost(message, optional, tag = "2")]
+    pub claimed_at: ::core::option::Option<::prost_types::Timestamp>,
+    /// The Pay Now PaymentIntent that holds the active claim. Set only when
+    /// updated is false and the holder recorded its intent for the claim it
+    /// holds now. Unset when the claim is held by anyone else, such as the
+    /// automated charge job.
+    #[prost(string, optional, tag = "3")]
+    pub holder_payment_intent_id: ::core::option::Option<::prost::alloc::string::String>,
 }
 /// Closes an unpaid invoice so its payment is never retried: clears
 /// needs_charged along with any pending retry or manual-payment claim, so the
@@ -1383,6 +1409,30 @@ pub struct RolloverContractResponse {
     pub amount_billed: u64,
     #[prost(uint64, tag = "4")]
     pub new_contract_id: u64,
+}
+/// Records which Stripe PaymentIntent a Pay Now charge claim was taken for, so
+/// a later Pay Now can cancel that intent and take the claim over instead of
+/// waiting for the claim to expire. See endpoint_claim_charge_lock.proto for
+/// the claim itself.
+///
+/// The write applies only while the invoice is unpaid and its current claim
+/// time still equals claimed_at. A claim that was released, expired and
+/// re-claimed, or taken over since is left alone, and updated is false.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SetChargeLockPaymentIntentRequest {
+    #[prost(uint64, tag = "1")]
+    pub invoice_id: u64,
+    /// ClaimChargeLockResponse.claimed_at of the claim the intent was created
+    /// under.
+    #[prost(message, optional, tag = "2")]
+    pub claimed_at: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(string, tag = "3")]
+    pub payment_intent_id: ::prost::alloc::string::String,
+}
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SetChargeLockPaymentIntentResponse {
+    #[prost(bool, tag = "1")]
+    pub updated: bool,
 }
 /// Sets or clears the external invoice identifier for an invoice.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
