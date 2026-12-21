@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+package sentry_protos.billing.v1.services.contract.v1;
+
+import "google/protobuf/timestamp.proto";
+
+// Records which Stripe PaymentIntent a Pay Now charge claim was taken for, so
+// a later Pay Now can cancel that intent and take the claim over instead of
+// waiting for the claim to expire. See endpoint_claim_charge_lock.proto for
+// the claim itself.
+//
+// The write applies only while the invoice is unpaid and its current claim
+// time still equals claimed_at. A claim that was released, expired and
+// re-claimed, or taken over since is left alone, and updated is false.
+message SetChargeLockPaymentIntentRequest {
+  uint64 invoice_id = 1;
+
+  // ClaimChargeLockResponse.claimed_at of the claim the intent was created
+  // under.
+  google.protobuf.Timestamp claimed_at = 2;
+
+  string payment_intent_id = 3;
+}
+
+message SetChargeLockPaymentIntentResponse {
+  bool updated = 1;
+}

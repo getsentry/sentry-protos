@@ -2,6 +2,8 @@ syntax = "proto3";
 
 package sentry_protos.billing.v1.services.contract.v1;
 
+import "google/protobuf/timestamp.proto";
+
 // Atomically claims an unpaid PlatformInvoice for charging by stamping
 // manual_payment_started_at. The same column is claimed by both the
 // manual Pay Now flow (via this endpoint) and the automated invoicing
@@ -22,8 +24,32 @@ package sentry_protos.billing.v1.services.contract.v1;
 // CHARGE_LOCK_DURATION constant) to reflect the shared semantics.
 message ClaimChargeLockRequest {
   uint64 invoice_id = 1;
+
+  // Also take a claim that is still active, but only when Pay Now holds it
+  // for this PaymentIntent (see SetChargeLockPaymentIntentRequest). The caller
+  // must have canceled the intent on Stripe first, so it can no longer take
+  // money. A claim held by anyone else is never taken.
+  optional string replace_payment_intent_id = 2;
+
+  // Also take a claim that is still active, but only when no Pay Now has
+  // recorded an intent for it (see SetChargeLockPaymentIntentRequest). For a
+  // caller that knows the holder is done, such as a payment parked on 3D
+  // Secure that has since failed. Checked in the same write as the claim, so
+  // a Pay Now that records its intent first keeps the claim.
+  bool replace_unrecorded_claim = 3;
 }
 
 message ClaimChargeLockResponse {
   bool updated = 1;
+
+  // The time written as the claim. Set only when updated is true. Pass it to
+  // SetChargeLockPaymentIntentRequest to record which PaymentIntent the claim
+  // is for.
+  google.protobuf.Timestamp claimed_at = 2;
+
+  // The Pay Now PaymentIntent that holds the active claim. Set only when
+  // updated is false and the holder recorded its intent for the claim it
+  // holds now. Unset when the claim is held by anyone else, such as the
+  // automated charge job.
+  optional string holder_payment_intent_id = 3;
 }
