@@ -355,3 +355,66 @@ pub struct PreviewNextInvoiceResponse {
     #[prost(uint64, tag = "2")]
     pub amount_billed_cents: u64,
 }
+/// Starts a payment that the customer finishes in the browser. An earlier
+/// payment that the customer left unfinished is resumed or replaced.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct StartInvoicePaymentRequest {
+    #[prost(uint64, tag = "1")]
+    pub invoice_id: u64,
+    /// Who asked for the payment, as shown in the Stripe metadata.
+    #[prost(string, tag = "2")]
+    pub source: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct StartInvoicePaymentResponse {
+    #[prost(enumeration = "StartInvoicePaymentStatus", tag = "1")]
+    pub status: i32,
+    /// The payment to finish. Set when status is STARTED or VERIFICATION_REQUIRED.
+    #[prost(message, optional, tag = "2")]
+    pub payment_intent: ::core::option::Option<super::super::charge::v1::PaymentIntent>,
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum StartInvoicePaymentStatus {
+    Unspecified = 0,
+    /// A new payment waits for the customer's card.
+    Started = 1,
+    /// An earlier payment waits for the customer to verify it with the bank.
+    VerificationRequired = 2,
+    AlreadyPaid = 3,
+    /// Another payment for the invoice is being collected.
+    InProgress = 4,
+    Failed = 5,
+}
+impl StartInvoicePaymentStatus {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "START_INVOICE_PAYMENT_STATUS_UNSPECIFIED",
+            Self::Started => "START_INVOICE_PAYMENT_STATUS_STARTED",
+            Self::VerificationRequired => {
+                "START_INVOICE_PAYMENT_STATUS_VERIFICATION_REQUIRED"
+            }
+            Self::AlreadyPaid => "START_INVOICE_PAYMENT_STATUS_ALREADY_PAID",
+            Self::InProgress => "START_INVOICE_PAYMENT_STATUS_IN_PROGRESS",
+            Self::Failed => "START_INVOICE_PAYMENT_STATUS_FAILED",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "START_INVOICE_PAYMENT_STATUS_UNSPECIFIED" => Some(Self::Unspecified),
+            "START_INVOICE_PAYMENT_STATUS_STARTED" => Some(Self::Started),
+            "START_INVOICE_PAYMENT_STATUS_VERIFICATION_REQUIRED" => {
+                Some(Self::VerificationRequired)
+            }
+            "START_INVOICE_PAYMENT_STATUS_ALREADY_PAID" => Some(Self::AlreadyPaid),
+            "START_INVOICE_PAYMENT_STATUS_IN_PROGRESS" => Some(Self::InProgress),
+            "START_INVOICE_PAYMENT_STATUS_FAILED" => Some(Self::Failed),
+            _ => None,
+        }
+    }
+}
