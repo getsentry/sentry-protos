@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+package sentry_protos.billing.v1.services.invoicer.v1;
+
+import "sentry_protos/billing/v1/services/charge/v1/payment_intent.proto";
+
+enum StartInvoicePaymentStatus {
+  START_INVOICE_PAYMENT_STATUS_UNSPECIFIED = 0;
+  // A new payment waits for the customer's card.
+  START_INVOICE_PAYMENT_STATUS_STARTED = 1;
+  // An earlier payment waits for the customer to verify it with the bank.
+  START_INVOICE_PAYMENT_STATUS_VERIFICATION_REQUIRED = 2;
+  START_INVOICE_PAYMENT_STATUS_ALREADY_PAID = 3;
+  // Another payment for the invoice is being collected.
+  START_INVOICE_PAYMENT_STATUS_IN_PROGRESS = 4;
+  START_INVOICE_PAYMENT_STATUS_FAILED = 5;
+}
+
+// Starts a payment that the customer finishes in the browser. An earlier
+// payment that the customer left unfinished is resumed or replaced.
+message StartInvoicePaymentRequest {
+  uint64 invoice_id = 1;
+
+  // Who asked for the payment, as shown in the Stripe metadata.
+  string source = 2;
+}
+
+message StartInvoicePaymentResponse {
+  StartInvoicePaymentStatus status = 1;
+
+  // The payment to finish. Set when status is STARTED or VERIFICATION_REQUIRED.
+  optional sentry_protos.billing.v1.services.charge.v1.PaymentIntent payment_intent = 2;
+}

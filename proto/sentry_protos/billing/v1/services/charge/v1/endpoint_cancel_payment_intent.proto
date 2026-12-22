@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package sentry_protos.billing.v1.services.charge.v1;
+
+import "sentry_protos/billing/v1/services/charge/v1/payment_intent.proto";
+
+// Cancels a PaymentIntent, so that it can no longer collect payment.
+//
+// Stripe refuses to cancel a payment that is collected or being collected, so
+// the caller must read the status of the returned PaymentIntent.
+message CancelPaymentIntentRequest {
+  string payment_intent_id = 1;
+}
+
+message CancelPaymentIntentResponse {
+  // The PaymentIntent after the attempt to cancel it. Unset when Stripe could
+  // not say what state it is in.
+  optional PaymentIntent payment_intent = 1;
+}

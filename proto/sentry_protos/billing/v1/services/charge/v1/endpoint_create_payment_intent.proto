@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package sentry_protos.billing.v1.services.charge.v1;
+
+import "sentry_protos/billing/v1/services/charge/v1/payment_intent.proto";
+
+// Creates a PaymentIntent that the customer pays in the browser.
+message CreatePaymentIntentRequest {
+  uint64 organization_id = 1;
+  uint64 invoice_id = 2;
+  string invoice_guid = 3;
+  uint64 amount_cents = 4;
+  string customer_stripe_id = 5;
+
+  // Who asked for the payment, as shown in the Stripe metadata.
+  string source = 6;
+
+  // Passed to Stripe so a retried request creates only one PaymentIntent.
+  string idempotency_key = 7;
+}
+
+message CreatePaymentIntentResponse {
+  // Unset when Stripe did not create it.
+  optional PaymentIntent payment_intent = 1;
+}

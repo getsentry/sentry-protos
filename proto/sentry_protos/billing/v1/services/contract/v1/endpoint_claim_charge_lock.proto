@@ -2,8 +2,6 @@ syntax = "proto3";
 
 package sentry_protos.billing.v1.services.contract.v1;
 
-import "google/protobuf/timestamp.proto";
-
 // Atomically claims an unpaid PlatformInvoice for charging by stamping
 // manual_payment_started_at. The same column is claimed by both the
 // manual Pay Now flow (via this endpoint) and the automated invoicing
@@ -22,31 +20,36 @@ import "google/protobuf/timestamp.proto";
 // would still break old worker instances mid-deploy. The Python-side
 // surface has been generalized (charge_lock_inactive predicate,
 // CHARGE_LOCK_DURATION constant) to reflect the shared semantics.
+//
+// Every claim names its holder. The holder stays recorded after its claim
+// expires or is cleared, until a later caller that has retired it replaces it.
 message ClaimChargeLockRequest {
   uint64 invoice_id = 1;
 
-  // Also take a claim that is still active, but only when this holder holds it
-  // (see SetChargeLockHolderRequest). The caller must first make sure that the
-  // holder can no longer collect payment. A claim held by anyone else is never
-  // taken.
-  optional string replace_holder_id = 2;
+  // An opaque ID that the caller chooses for this payment attempt. The contract
+  // service stores and compares it, and never interprets it.
+  string holder_id = 2;
 
-  // Also take a claim that is still active, but only when no holder is recorded
-  // for it (see SetChargeLockHolderRequest). For a caller that knows whoever
-  // took the claim is done with it. Checked in the same write as the claim, so
-  // a holder recorded first keeps the claim.
-  bool replace_claim_without_holder = 3;
+  // The recorded holder to replace, including one whose claim is still active.
+  // The caller must first make sure that this holder can no longer collect
+  // payment. While a holder is recorded, a claim that does not name it fails.
+  optional string replace_holder_id = 3;
+
+  // Also take an active claim that was made without a holder, as
+  // GetUnchargedInvoices and CreateOffCycleInvoice do. For the caller that the
+  // claim was made for.
+  bool take_claim_without_holder = 4;
 }
 
 message ClaimChargeLockResponse {
   bool updated = 1;
 
-  // The time written as the claim, which identifies it. Set only when updated
-  // is true. Pass it to SetChargeLockHolderRequest to record who holds the
-  // claim.
-  google.protobuf.Timestamp claimed_at = 2;
+  // The recorded holder that the caller must retire and name in
+  // replace_holder_id. Set only when updated is false and nothing else stops
+  // the claim.
+  optional string holder_id = 2;
 
-  // The holder recorded for the active claim. Set only when updated is false
-  // and a holder is recorded for the claim as it stands now.
-  optional string holder_id = 3;
+  // Whether the claim of holder_id is still active. False when it expired or
+  // was cleared.
+  bool holder_active = 3;
 }

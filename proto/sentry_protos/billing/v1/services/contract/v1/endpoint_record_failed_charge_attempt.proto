@@ -7,6 +7,10 @@ import "google/protobuf/timestamp.proto";
 // Records a failed charge attempt against an invoice.
 message RecordFailedChargeAttemptRequest {
   uint64 invoice_id = 1;
+
+  // The holder whose attempt failed. Its charge claim is cleared. A claim held
+  // by anyone else is left alone, and the attempt is still recorded.
+  optional string holder_id = 2;
 }
 
 message RecordFailedChargeAttemptResponse {
