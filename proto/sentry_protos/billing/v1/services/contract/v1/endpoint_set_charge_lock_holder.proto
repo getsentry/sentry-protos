@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+package sentry_protos.billing.v1.services.contract.v1;
+
+import "google/protobuf/timestamp.proto";
+
+// Records who holds a charge claim, so a later caller can retire that holder
+// and take the claim over instead of waiting for the claim to expire. See
+// endpoint_claim_charge_lock.proto for the claim itself.
+//
+// The write applies only while the invoice is unpaid and its current claim
+// time still equals claimed_at. A claim that was released, expired and
+// re-claimed, or taken over since is left alone, and updated is false.
+message SetChargeLockHolderRequest {
+  uint64 invoice_id = 1;
+
+  // ClaimChargeLockResponse.claimed_at of the claim to record the holder for.
+  google.protobuf.Timestamp claimed_at = 2;
+
+  // An opaque ID that the caller chooses for the payment attempt the claim
+  // protects. The contract service stores and compares it, and never
+  // interprets it.
+  string holder_id = 3;
+}
+
+message SetChargeLockHolderResponse {
+  bool updated = 1;
+}
