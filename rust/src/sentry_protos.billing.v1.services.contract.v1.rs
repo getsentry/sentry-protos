@@ -865,33 +865,50 @@ pub struct AddUserConfigsResponse {
         super::super::pending_change::v1::AddPendingUserConfigResponse,
     >,
 }
-/// Atomically claims an unpaid PlatformInvoice for charging by stamping
-/// manual_payment_started_at. The same column is claimed by both the
-/// manual Pay Now flow (via this endpoint) and the automated invoicing
-/// job (inline in get_uncharged_invoices), so this write races on the
-/// shared lock -- only one actor holds a claim at a time. Failed claims
-/// surface as updated=false, letting the caller distinguish "already
-/// paid" from "already claimed by another actor" by inspecting the
-/// invoice state.
+/// Atomically claims an unpaid invoice for one payment attempt. Every path that
+/// collects an invoice claims this lock first, so only one attempt can collect
+/// at a time.
 ///
-/// The column name is legacy: this stamp was originally set only on
-/// manual Pay Now clicks, hence the "manual_payment_started_at" name.
-/// It now doubles as the shared lock for the automated path too, but
-/// the DB column and Python attribute must stay as manual_payment_started_at
-/// -- a RenameField migration is blocked by django-zero-downtime-migrations
-/// (unsafe column rename), and an attribute-only rename via db_column=
-/// would still break old worker instances mid-deploy. The Python-side
-/// surface has been generalized (charge_lock_inactive predicate,
-/// CHARGE_LOCK_DURATION constant) to reflect the shared semantics.
-#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+/// The lock has two parts:
+///
+/// * A lease, which keeps other attempts away and expires on its own.
+/// * A holder id, which names the attempt. It outlives the lease, because an
+///   abandoned attempt can still be paid after the lease expires. It is
+///   cleared when the attempt ends or the invoice is paid.
+///
+/// The lease is stored in the manual_payment_started_at column. That name is
+/// legacy: only the manual payment flow used to write it.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ClaimChargeLockRequest {
     #[prost(uint64, tag = "1")]
     pub invoice_id: u64,
+    /// Opaque id of the payment attempt that takes the lock.
+    #[prost(string, optional, tag = "2")]
+    pub holder_id: ::core::option::Option<::prost::alloc::string::String>,
+    /// Compare-and-swap on the current holder.
+    ///
+    /// Unset: the claim succeeds only when no lease is active and no holder is
+    /// recorded.
+    ///
+    /// Set: the claim succeeds only when the recorded holder is exactly this
+    /// value, whether or not the lease is active. An empty string means "no
+    /// holder is recorded". Before replacing another attempt, the caller must
+    /// make sure that attempt can no longer collect payment.
+    #[prost(string, optional, tag = "3")]
+    pub expected_holder_id: ::core::option::Option<::prost::alloc::string::String>,
 }
-#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ClaimChargeLockResponse {
+    /// False when the invoice is paid, does not exist, or is held by another
+    /// attempt.
     #[prost(bool, tag = "1")]
     pub updated: bool,
+    /// The holder recorded after this call. Unset when there is none.
+    #[prost(string, optional, tag = "2")]
+    pub holder_id: ::core::option::Option<::prost::alloc::string::String>,
+    /// Whether a lease is active after this call.
+    #[prost(bool, tag = "3")]
+    pub lease_active: bool,
 }
 /// Closes an unpaid invoice so its payment is never retried: clears
 /// needs_charged along with any pending retry or manual-payment claim, so the
@@ -1150,7 +1167,7 @@ pub struct GetUnchargedInvoicesRequest {
     #[prost(uint32, optional, tag = "3")]
     pub offset: ::core::option::Option<u32>,
 }
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+#[derive(Clone, PartialEq, ::prost::Message)]
 pub struct GetUnchargedInvoicesResponse {
     #[prost(uint64, repeated, tag = "1")]
     pub invoice_ids: ::prost::alloc::vec::Vec<u64>,
@@ -1158,6 +1175,14 @@ pub struct GetUnchargedInvoicesResponse {
     /// not included in this response.
     #[prost(bool, tag = "2")]
     pub truncated: bool,
+    /// Holder ids of earlier payment attempts whose lease expired, by invoice id.
+    /// Such an attempt can still collect payment, so the caller must cancel it
+    /// before it charges the invoice. Invoices with no such attempt are absent.
+    #[prost(map = "uint64, string", tag = "3")]
+    pub previous_holder_ids: ::std::collections::HashMap<
+        u64,
+        ::prost::alloc::string::String,
+    >,
 }
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetUninvoicedContractsRequest {
@@ -1244,14 +1269,20 @@ pub struct MarkInvoicePaidResponse {
     pub invoice: ::core::option::Option<Invoice>,
 }
 /// Records a failed charge attempt against an invoice.
-#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct RecordFailedChargeAttemptRequest {
     #[prost(uint64, tag = "1")]
     pub invoice_id: u64,
+    /// The attempt that failed. When the charge lock names a different holder,
+    /// that newer attempt replaced this one: nothing is recorded and its lock is
+    /// kept.
+    #[prost(string, optional, tag = "2")]
+    pub holder_id: ::core::option::Option<::prost::alloc::string::String>,
 }
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct RecordFailedChargeAttemptResponse {
-    /// True if a matching invoice was found and updated.
+    /// True if a matching invoice was found and updated. False when another
+    /// attempt holds the charge lock.
     #[prost(bool, tag = "1")]
     pub updated: bool,
     /// Post-update attempt_count on the invoice.
@@ -1262,16 +1293,18 @@ pub struct RecordFailedChargeAttemptResponse {
     #[prost(message, optional, tag = "3")]
     pub next_payment_attempt: ::core::option::Option<::prost_types::Timestamp>,
 }
-/// Releases the shared charge lock on an unpaid invoice by NULLing
-/// manual_payment_started_at. Used by the manual Pay Now endpoint when
-/// the Stripe PaymentIntent.create call fails after the lock was
-/// acquired -- releasing keeps the inline-cutoff window from delaying
-/// automated retries by up to 24h. See endpoint_claim_charge_lock.proto
-/// for the paired claim endpoint and the legacy column-name context.
-#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+/// Releases the charge lock on an unpaid invoice, when a payment attempt ended
+/// without anything left that could collect payment. See
+/// endpoint_claim_charge_lock.proto for the paired claim.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ReleaseChargeLockRequest {
     #[prost(uint64, tag = "1")]
     pub invoice_id: u64,
+    /// The attempt that gives up the lock. The lock is released only when this is
+    /// the recorded holder, so a late release cannot drop another attempt's lock.
+    /// Unset matches only a lock with no recorded holder.
+    #[prost(string, optional, tag = "2")]
+    pub holder_id: ::core::option::Option<::prost::alloc::string::String>,
 }
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ReleaseChargeLockResponse {
