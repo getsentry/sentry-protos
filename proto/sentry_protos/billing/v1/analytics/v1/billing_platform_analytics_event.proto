@@ -7,6 +7,7 @@ import "google/protobuf/timestamp.proto";
 message EventMeta {
   uint64 organization_id = 1;
   google.protobuf.Timestamp timestamp = 2;
+  string event_id = 3;
 }
 
 enum EventKind {
