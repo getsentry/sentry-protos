@@ -1,0 +1,29 @@
+syntax = "proto3";
+
+package sentry_protos.billing.v1.services.charge.v1;
+
+enum CancelPaymentAttemptOutcome {
+  CANCEL_PAYMENT_ATTEMPT_OUTCOME_UNSPECIFIED = 0;
+  // The attempt is canceled and can never collect payment.
+  CANCEL_PAYMENT_ATTEMPT_OUTCOME_CANCELED = 1;
+  // The attempt had already collected payment. The charge is recorded.
+  CANCEL_PAYMENT_ATTEMPT_OUTCOME_COLLECTED = 2;
+  // The attempt could not be confirmed as canceled and may still collect
+  // payment. Callers must not start another attempt.
+  CANCEL_PAYMENT_ATTEMPT_OUTCOME_UNRESOLVED = 3;
+  // The payment provider has no such attempt. Nothing can be paid through it,
+  // but the caller that owns the id may still be about to start it.
+  CANCEL_PAYMENT_ATTEMPT_OUTCOME_NOT_FOUND = 4;
+}
+
+// Cancels an open payment attempt, so that another one can safely replace it.
+message CancelPaymentAttemptRequest {
+  uint64 organization_id = 1;
+  uint64 invoice_id = 2;
+  // The holder id recorded on the invoice's charge lock.
+  string attempt_id = 3;
+}
+
+message CancelPaymentAttemptResponse {
+  CancelPaymentAttemptOutcome outcome = 1;
+}
