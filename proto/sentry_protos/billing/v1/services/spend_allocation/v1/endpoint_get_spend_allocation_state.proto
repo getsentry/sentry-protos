@@ -25,4 +25,8 @@ message GetSpendAllocationStateResponse {
   // has passed. With a snapshot_id, the base is the snapshot's organization usage,
   // returned unchanged when the contract has no spend allocations.
   sentry_protos.billing.v1.services.usage.v1.GetUsageResponse simulated_usage = 2;
+
+  // One entry for each line item on the contract's package. With a snapshot_id,
+  // empty when the contract has no spend allocations.
+  repeated UnallocatedUsage unallocated_usages = 3;
 }

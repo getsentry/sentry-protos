@@ -1,3 +1,15 @@
+## 0.143.0
+
+### New Features ✨
+
+- (billing-platform) Report unallocated spend allocation usage by @hybrendan and @claude with @getsantry in [#571](https://github.com/getsentry/sentry-protos/pull/571)
+
+## 0.142.0
+
+### New Features ✨
+
+- (billing-platform) Add ledger balance expiration by @volokluev with @getsantry in [#582](https://github.com/getsentry/sentry-protos/pull/582)
+
 ## 0.141.0
 
 ### New Features ✨
