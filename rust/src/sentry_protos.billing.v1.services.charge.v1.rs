@@ -72,90 +72,6 @@ pub struct PlatformRefund {
     #[prost(string, tag = "6")]
     pub stripe_charge_id: ::prost::alloc::string::String,
 }
-/// A snapshot of a Stripe PaymentIntent.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct PaymentIntent {
-    #[prost(string, tag = "1")]
-    pub id: ::prost::alloc::string::String,
-    #[prost(enumeration = "PaymentIntentStatus", tag = "2")]
-    pub status: i32,
-    #[prost(string, tag = "3")]
-    pub client_secret: ::prost::alloc::string::String,
-    #[prost(uint64, tag = "4")]
-    pub amount_cents: u64,
-    #[prost(string, tag = "5")]
-    pub currency: ::prost::alloc::string::String,
-    /// The charge that collected the payment. Set only when status is SUCCEEDED.
-    #[prost(message, optional, tag = "6")]
-    pub charge: ::core::option::Option<super::super::super::common::v1::StripeCharge>,
-}
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum PaymentIntentStatus {
-    Unspecified = 0,
-    /// Waits for the customer to enter a card.
-    RequiresPaymentMethod = 1,
-    /// Waits for the customer to verify the payment with the bank.
-    RequiresAction = 2,
-    /// Verified, and waits for the server to collect it.
-    RequiresConfirmation = 3,
-    Processing = 4,
-    Succeeded = 5,
-    /// Canceled for good. It can no longer collect payment.
-    Canceled = 6,
-}
-impl PaymentIntentStatus {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "PAYMENT_INTENT_STATUS_UNSPECIFIED",
-            Self::RequiresPaymentMethod => {
-                "PAYMENT_INTENT_STATUS_REQUIRES_PAYMENT_METHOD"
-            }
-            Self::RequiresAction => "PAYMENT_INTENT_STATUS_REQUIRES_ACTION",
-            Self::RequiresConfirmation => "PAYMENT_INTENT_STATUS_REQUIRES_CONFIRMATION",
-            Self::Processing => "PAYMENT_INTENT_STATUS_PROCESSING",
-            Self::Succeeded => "PAYMENT_INTENT_STATUS_SUCCEEDED",
-            Self::Canceled => "PAYMENT_INTENT_STATUS_CANCELED",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "PAYMENT_INTENT_STATUS_UNSPECIFIED" => Some(Self::Unspecified),
-            "PAYMENT_INTENT_STATUS_REQUIRES_PAYMENT_METHOD" => {
-                Some(Self::RequiresPaymentMethod)
-            }
-            "PAYMENT_INTENT_STATUS_REQUIRES_ACTION" => Some(Self::RequiresAction),
-            "PAYMENT_INTENT_STATUS_REQUIRES_CONFIRMATION" => {
-                Some(Self::RequiresConfirmation)
-            }
-            "PAYMENT_INTENT_STATUS_PROCESSING" => Some(Self::Processing),
-            "PAYMENT_INTENT_STATUS_SUCCEEDED" => Some(Self::Succeeded),
-            "PAYMENT_INTENT_STATUS_CANCELED" => Some(Self::Canceled),
-            _ => None,
-        }
-    }
-}
-/// Cancels a PaymentIntent, so that it can no longer collect payment.
-///
-/// Stripe refuses to cancel a payment that is collected or being collected, so
-/// the caller must read the status of the returned PaymentIntent.
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct CancelPaymentIntentRequest {
-    #[prost(string, tag = "1")]
-    pub payment_intent_id: ::prost::alloc::string::String,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct CancelPaymentIntentResponse {
-    /// The PaymentIntent after the attempt to cancel it. Unset when Stripe could
-    /// not say what state it is in.
-    #[prost(message, optional, tag = "1")]
-    pub payment_intent: ::core::option::Option<PaymentIntent>,
-}
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct CaptureChargeRequest {
     #[prost(enumeration = "ChargeMethod", tag = "1")]
@@ -241,32 +157,6 @@ impl ChargeMethod {
         }
     }
 }
-/// Creates a PaymentIntent that the customer pays in the browser.
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct CreatePaymentIntentRequest {
-    #[prost(uint64, tag = "1")]
-    pub organization_id: u64,
-    #[prost(uint64, tag = "2")]
-    pub invoice_id: u64,
-    #[prost(string, tag = "3")]
-    pub invoice_guid: ::prost::alloc::string::String,
-    #[prost(uint64, tag = "4")]
-    pub amount_cents: u64,
-    #[prost(string, tag = "5")]
-    pub customer_stripe_id: ::prost::alloc::string::String,
-    /// Who asked for the payment, as shown in the Stripe metadata.
-    #[prost(string, tag = "6")]
-    pub source: ::prost::alloc::string::String,
-    /// Passed to Stripe so a retried request creates only one PaymentIntent.
-    #[prost(string, tag = "7")]
-    pub idempotency_key: ::prost::alloc::string::String,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct CreatePaymentIntentResponse {
-    /// Unset when Stripe did not create it.
-    #[prost(message, optional, tag = "1")]
-    pub payment_intent: ::core::option::Option<PaymentIntent>,
-}
 /// Upserts a PlatformCharge for an already-resolved invoice. Caller passes the
 /// invoice_id / organization_id (resolved upstream, typically by
 /// InvoicerService.materialize_platform_charge calling
@@ -307,18 +197,6 @@ pub struct GetChargeByStripeIdResponse {
     /// Unset when no platform charge with the given stripe_id exists.
     #[prost(message, optional, tag = "1")]
     pub charge: ::core::option::Option<PlatformCharge>,
-}
-/// Reads the current state of a PaymentIntent from Stripe.
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct GetPaymentIntentRequest {
-    #[prost(string, tag = "1")]
-    pub payment_intent_id: ::prost::alloc::string::String,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct GetPaymentIntentResponse {
-    /// Unset when Stripe could not return it.
-    #[prost(message, optional, tag = "1")]
-    pub payment_intent: ::core::option::Option<PaymentIntent>,
 }
 /// Looks up the PaymentIntent an invoice is currently waiting on, if any.
 ///

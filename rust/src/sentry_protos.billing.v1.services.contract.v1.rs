@@ -883,39 +883,36 @@ pub struct AddUserConfigsResponse {
 /// would still break old worker instances mid-deploy. The Python-side
 /// surface has been generalized (charge_lock_inactive predicate,
 /// CHARGE_LOCK_DURATION constant) to reflect the shared semantics.
-///
-/// Every claim names its holder. The holder stays recorded after its claim
-/// expires or is cleared, until a later caller that has retired it replaces it.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ClaimChargeLockRequest {
     #[prost(uint64, tag = "1")]
     pub invoice_id: u64,
-    /// An opaque ID that the caller chooses for this payment attempt. The contract
-    /// service stores and compares it, and never interprets it.
+    /// An opaque ID that the caller chooses for itself. It stays recorded after
+    /// the claim ends, until a later claim replaces it.
     #[prost(string, tag = "2")]
     pub holder_id: ::prost::alloc::string::String,
-    /// The recorded holder to replace, including one whose claim is still active.
-    /// The caller must first make sure that this holder can no longer collect
-    /// payment. While a holder is recorded, a claim that does not name it fails.
+    /// The recorded holder to replace, even while its claim is active. The caller
+    /// must first make sure that this holder can no longer collect payment. A
+    /// claim that does not name the recorded holder fails.
     #[prost(string, optional, tag = "3")]
     pub replace_holder_id: ::core::option::Option<::prost::alloc::string::String>,
-    /// Also take an active claim that was made without a holder, as
-    /// GetUnchargedInvoices and CreateOffCycleInvoice do. For the caller that the
-    /// claim was made for.
+    /// Also take an active claim that has no holder. Only for the caller that the
+    /// claim was made for, such as a charge that GetUnchargedInvoices queued.
     #[prost(bool, tag = "4")]
     pub take_claim_without_holder: bool,
+    /// How long the claim lasts. Defaults to, and is capped at, 24 hours.
+    #[prost(message, optional, tag = "5")]
+    pub duration: ::core::option::Option<::prost_types::Duration>,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ClaimChargeLockResponse {
     #[prost(bool, tag = "1")]
     pub updated: bool,
-    /// The recorded holder that the caller must retire and name in
-    /// replace_holder_id. Set only when updated is false and nothing else stops
-    /// the claim.
+    /// The recorded holder that the caller has to replace. Set only when updated
+    /// is false and nothing else stops the claim.
     #[prost(string, optional, tag = "2")]
     pub holder_id: ::core::option::Option<::prost::alloc::string::String>,
-    /// Whether the claim of holder_id is still active. False when it expired or
-    /// was cleared.
+    /// Whether the claim of holder_id is still active.
     #[prost(bool, tag = "3")]
     pub holder_active: bool,
 }
@@ -1270,14 +1267,10 @@ pub struct MarkInvoicePaidResponse {
     pub invoice: ::core::option::Option<Invoice>,
 }
 /// Records a failed charge attempt against an invoice.
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct RecordFailedChargeAttemptRequest {
     #[prost(uint64, tag = "1")]
     pub invoice_id: u64,
-    /// The holder whose attempt failed. Its charge claim is cleared. A claim held
-    /// by anyone else is left alone, and the attempt is still recorded.
-    #[prost(string, optional, tag = "2")]
-    pub holder_id: ::core::option::Option<::prost::alloc::string::String>,
 }
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct RecordFailedChargeAttemptResponse {
@@ -1293,17 +1286,17 @@ pub struct RecordFailedChargeAttemptResponse {
     pub next_payment_attempt: ::core::option::Option<::prost_types::Timestamp>,
 }
 /// Releases the shared charge lock on an unpaid invoice by NULLing
-/// manual_payment_started_at. Used by a caller whose payment attempt
-/// could not start after the lock was acquired -- releasing keeps the
-/// inline-cutoff window from delaying automated retries by up to 24h.
-/// See endpoint_claim_charge_lock.proto for the paired claim endpoint
-/// and the legacy column-name context.
+/// manual_payment_started_at. Used by the manual Pay Now endpoint when
+/// the Stripe PaymentIntent.create call fails after the lock was
+/// acquired -- releasing keeps the inline-cutoff window from delaying
+/// automated retries by up to 24h. See endpoint_claim_charge_lock.proto
+/// for the paired claim endpoint and the legacy column-name context.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ReleaseChargeLockRequest {
     #[prost(uint64, tag = "1")]
     pub invoice_id: u64,
-    /// The holder that releases its claim. A claim held by anyone else is left
-    /// alone, and updated is false.
+    /// The holder that ends its claim. Any other claim is left alone, and updated
+    /// is false.
     #[prost(string, tag = "2")]
     pub holder_id: ::prost::alloc::string::String,
 }
@@ -1423,28 +1416,6 @@ pub struct RolloverContractResponse {
     pub amount_billed: u64,
     #[prost(uint64, tag = "4")]
     pub new_contract_id: u64,
-}
-/// Changes the holder of an active charge claim, for example from the ID of a
-/// payment attempt to the ID of the payment that the attempt opened. See
-/// endpoint_claim_charge_lock.proto for the claim itself.
-///
-/// The write applies only while the invoice is unpaid and holder_id still holds
-/// its active claim. Otherwise nothing changes and updated is false.
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct SetChargeLockHolderRequest {
-    #[prost(uint64, tag = "1")]
-    pub invoice_id: u64,
-    /// The holder that has the claim now.
-    #[prost(string, tag = "2")]
-    pub holder_id: ::prost::alloc::string::String,
-    /// The holder that has it from now on.
-    #[prost(string, tag = "3")]
-    pub new_holder_id: ::prost::alloc::string::String,
-}
-#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct SetChargeLockHolderResponse {
-    #[prost(bool, tag = "1")]
-    pub updated: bool,
 }
 /// Sets or clears the external invoice identifier for an invoice.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
