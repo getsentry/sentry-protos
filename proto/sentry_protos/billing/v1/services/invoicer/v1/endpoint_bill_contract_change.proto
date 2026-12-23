@@ -2,6 +2,7 @@ syntax = "proto3";
 
 package sentry_protos.billing.v1.services.invoicer.v1;
 
+import "google/protobuf/timestamp.proto";
 import "sentry_protos/billing/v1/common/v1/pending_change.proto";
 import "sentry_protos/billing/v1/common/v1/stripe_verification.proto";
 import "sentry_protos/billing/v1/services/contract/v1/invoice.proto";
@@ -26,6 +27,12 @@ message BillContractChangeRequest {
 
   // Whether the requested change should result in a new billing period.
   bool start_new_term = 4;
+
+  // The start of the new term, at or before now, for a change that takes effect
+  // from a past date, such as a backdated sales deal. The new contract's term and
+  // billing day anchor to it, while usage before now stays on the current contract.
+  // Unset starts the new term now.
+  google.protobuf.Timestamp override_term_start_ts = 5;
 }
 
 message BillContractChangeResponse {

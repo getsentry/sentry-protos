@@ -46,6 +46,11 @@ message ProvisionSalesContractRequest {
   // sales config when the deal takes effect, and an empty SalesConfig clears it.
   // Unset keeps the current prices and soft caps.
   optional sentry_protos.billing.v1.services.contract.v2.SalesConfig sales_config = 8;
+
+  // With timing COTERM, the start of the deal's term, at or before now. The deal
+  // still applies now, but in a new term anchored to this date instead of the
+  // current one. Usage before now stays on the current contract.
+  google.protobuf.Timestamp override_term_start_ts = 9;
 }
 
 message ProvisionSalesContractResponse {

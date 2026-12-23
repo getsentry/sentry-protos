@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package sentry_protos.billing.v1.services.events.v1;
+
+import "sentry_protos/billing/v1/seat_category.proto";
+
+// Published when a contract has no capacity left for a new seat.
+message SeatAssignmentRefused {
+  uint64 contract_id = 1;
+  sentry_protos.billing.v1.SeatCategory seat_category = 2;
+}

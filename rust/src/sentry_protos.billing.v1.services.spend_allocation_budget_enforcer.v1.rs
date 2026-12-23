@@ -19,4 +19,10 @@ pub struct CalculateSpendAllocationBudgetQuotasRequest {
 pub struct CalculateSpendAllocationBudgetQuotasResponse {
     #[prost(message, repeated, tag = "1")]
     pub quotas: ::prost::alloc::vec::Vec<super::super::super::QuotaConfig>,
+    /// Allocated line items the project still has allocation left in. The project is
+    /// exempt from organization-scope quotas for these line items.
+    #[prost(string, repeated, tag = "2")]
+    pub line_item_uids_with_remaining_allocation: ::prost::alloc::vec::Vec<
+        ::prost::alloc::string::String,
+    >,
 }

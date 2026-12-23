@@ -47,7 +47,35 @@ pub struct GetUsageResponse {
     #[prost(message, optional, tag = "4")]
     pub last_usage_ts: ::core::option::Option<::prost_types::Timestamp>,
 }
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct UsageFilter {
+    /// A usage record must match every tag in this list (AND).
+    /// Within a category, matching any one of its tag filters is sufficient (OR).
+    ///
+    /// For example, given two filters for Seer credits:
+    ///
+    /// * all_of: \[feature=automations, attribution_id=A\]
+    /// * all_of: \[run_group_id=B\]
+    ///
+    /// The resulting condition is:
+    /// (feature=automations AND attribution_id=A) OR run_group_id=B
+    ///
+    /// Services must reject empty lists and keys unsupported by the category.
+    #[prost(message, repeated, tag = "1")]
+    pub all_of: ::prost::alloc::vec::Vec<super::super::super::UsageTag>,
+}
+/// Only send filters to services that support them. Older services ignore them.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CategoryTagFilter {
+    /// Required. Must be one of the categories selected by the request.
+    #[prost(enumeration = "super::super::super::DataCategory", tag = "1")]
+    pub category: i32,
+    /// Include usage matching any of these filters, counting each record once.
+    /// Services must reject an empty list.
+    #[prost(message, repeated, tag = "2")]
+    pub tag_filters: ::prost::alloc::vec::Vec<UsageFilter>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
 pub struct GetUsageRequest {
     #[prost(uint64, tag = "1")]
     pub organization_id: u64,
@@ -59,8 +87,12 @@ pub struct GetUsageRequest {
     /// When empty, usage for all categories is returned.
     #[prost(enumeration = "super::super::super::DataCategory", repeated, tag = "4")]
     pub categories: ::prost::alloc::vec::Vec<i32>,
+    /// Each entry narrows usage for one category. Other selected categories
+    /// remain unfiltered. Services must reject duplicate entries for a category.
+    #[prost(message, repeated, tag = "6")]
+    pub filters: ::prost::alloc::vec::Vec<CategoryTagFilter>,
 }
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+#[derive(Clone, PartialEq, ::prost::Message)]
 pub struct GetUsageByProjectRequest {
     #[prost(uint64, tag = "1")]
     pub organization_id: u64,
@@ -72,6 +104,10 @@ pub struct GetUsageByProjectRequest {
     /// When empty, usage for all categories is returned.
     #[prost(enumeration = "super::super::super::DataCategory", repeated, tag = "4")]
     pub categories: ::prost::alloc::vec::Vec<i32>,
+    /// Each entry narrows usage for one category. Other selected categories
+    /// remain unfiltered. Services must reject duplicate entries for a category.
+    #[prost(message, repeated, tag = "6")]
+    pub filters: ::prost::alloc::vec::Vec<CategoryTagFilter>,
 }
 /// Usage for a single project, broken down by day and category.
 #[derive(Clone, PartialEq, ::prost::Message)]

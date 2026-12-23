@@ -1,3 +1,43 @@
+## 0.142.0
+
+### New Features ✨
+
+- (billing-platform) Add ledger balance expiration by @volokluev with @getsantry in [#582](https://github.com/getsentry/sentry-protos/pull/582)
+
+## 0.141.0
+
+### New Features ✨
+
+- (billing-platform) Add PromoCodeService protobufs by @hybrendan with @getsantry in [#578](https://github.com/getsentry/sentry-protos/pull/578)
+
+### Internal Changes 🔧
+
+- (craft) Stop publishing to internal pypi by @joshuarli with @sentry-junior in [#576](https://github.com/getsentry/sentry-protos/pull/576)
+
+## 0.140.0
+
+### New Features ✨
+
+- (billing) Filter usage by tag within each data category by @Zylphrex with @getsantry in [#577](https://github.com/getsentry/sentry-protos/pull/577)
+
+## 0.139.0
+
+### New Features ✨
+
+- (billing-platform) Add override_term_start_ts to contract rollovers and change billing by @hybrendan and @claude with @getsantry in [#575](https://github.com/getsentry/sentry-protos/pull/575)
+
+## 0.138.0
+
+### New Features ✨
+
+- (billing-platform) Return line items with remaining spend allocation by @hybrendan and @claude in [#572](https://github.com/getsentry/sentry-protos/pull/572)
+
+## 0.137.0
+
+### New Features ✨
+
+- (billing-platform) Add SeatAssignmentRefused event by @noahsmartin with @getsantry in [#570](https://github.com/getsentry/sentry-protos/pull/570)
+
 ## 0.136.0
 
 ### New Features ✨
