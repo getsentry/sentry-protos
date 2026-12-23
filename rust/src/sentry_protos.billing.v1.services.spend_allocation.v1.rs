@@ -14,6 +14,18 @@ pub struct SpendAllocationUsage {
     #[prost(uint64, tag = "4")]
     pub used: u64,
 }
+/// How much of a line item's usage no project allocation covered, which the line
+/// item's unallocated reserved volume supplies first.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UnallocatedUsage {
+    #[prost(string, tag = "1")]
+    pub line_item_uid: ::prost::alloc::string::String,
+    /// Units used this period by projects without an allocation of the line item,
+    /// plus each allocated project's usage past its allocation, in the line item's
+    /// units.
+    #[prost(uint64, tag = "2")]
+    pub used: u64,
+}
 /// Gets a contract's spend allocations and how much each project used in the
 /// contract's on-demand period.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
@@ -39,4 +51,8 @@ pub struct GetSpendAllocationStateResponse {
     pub simulated_usage: ::core::option::Option<
         super::super::usage::v1::GetUsageResponse,
     >,
+    /// One entry for each line item on the contract's package. With a snapshot_id,
+    /// empty when the contract has no spend allocations.
+    #[prost(message, repeated, tag = "3")]
+    pub unallocated_usages: ::prost::alloc::vec::Vec<UnallocatedUsage>,
 }

@@ -75,14 +75,15 @@ pub struct LedgerEntry {
     /// Identifies one balance among the organization's accounts, e.g. "seer".
     #[prost(string, tag = "3")]
     pub account_id: ::prost::alloc::string::String,
-    /// Signed: deposits are positive, withdrawals are negative.
+    /// Signed: deposits are positive, withdrawals and expirations are negative.
     #[prost(int64, tag = "4")]
     pub amount_cents: i64,
     #[prost(enumeration = "LedgerEntryType", tag = "5")]
     pub entry_type: i32,
     /// The invoice that shows the entry to the customer: for a deposit, the
     /// invoice that pays for it; for a withdrawal, the invoice that carries the
-    /// credit-only usage it pays for.
+    /// credit-only usage it pays for; for an expiration, the usage invoice that
+    /// shows the expired balance.
     #[prost(uint64, tag = "6")]
     pub invoice_id: u64,
     #[prost(message, optional, tag = "7")]
@@ -103,6 +104,8 @@ pub enum LedgerEntryType {
     Deposit = 1,
     /// Credit used, e.g. the credit-only usage tallied at contract rollover.
     Withdrawal = 2,
+    /// Balance taken out because the account's most recent deposit is too old.
+    Expiration = 3,
 }
 impl LedgerEntryType {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -114,6 +117,7 @@ impl LedgerEntryType {
             Self::Unspecified => "LEDGER_ENTRY_TYPE_UNSPECIFIED",
             Self::Deposit => "LEDGER_ENTRY_TYPE_DEPOSIT",
             Self::Withdrawal => "LEDGER_ENTRY_TYPE_WITHDRAWAL",
+            Self::Expiration => "LEDGER_ENTRY_TYPE_EXPIRATION",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -122,6 +126,7 @@ impl LedgerEntryType {
             "LEDGER_ENTRY_TYPE_UNSPECIFIED" => Some(Self::Unspecified),
             "LEDGER_ENTRY_TYPE_DEPOSIT" => Some(Self::Deposit),
             "LEDGER_ENTRY_TYPE_WITHDRAWAL" => Some(Self::Withdrawal),
+            "LEDGER_ENTRY_TYPE_EXPIRATION" => Some(Self::Expiration),
             _ => None,
         }
     }
@@ -178,6 +183,25 @@ pub struct RecordLedgerWithdrawalResponse {
     /// The balance after the withdrawal.
     #[prost(int64, tag = "3")]
     pub balance_cents: i64,
+}
+/// The balance left in an account after a contract's usage invoice, taken out
+/// because the account's most recent deposit has expired. It is written in the
+/// same transaction as the invoice that shows it.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct LedgerExpiration {
+    /// 1 to 64 characters.
+    #[prost(string, tag = "1")]
+    pub account_id: ::prost::alloc::string::String,
+    /// Must be positive.
+    #[prost(uint64, tag = "2")]
+    pub amount_cents: u64,
+    /// At most 256 characters.
+    #[prost(string, optional, tag = "3")]
+    pub description: ::core::option::Option<::prost::alloc::string::String>,
+    /// Creation time of the deposit whose expiry this is. The write fails if the
+    /// account has received a later deposit, which would have renewed the balance.
+    #[prost(message, optional, tag = "4")]
+    pub latest_deposit_at: ::core::option::Option<::prost_types::Timestamp>,
 }
 /// Credit that a contract's usage invoice uses up for credit-only usage. The
 /// withdrawal is written in the same transaction as the invoice, so a crash can
