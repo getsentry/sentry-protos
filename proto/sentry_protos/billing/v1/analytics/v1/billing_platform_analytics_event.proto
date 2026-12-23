@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package sentry_protos.billing.v1.analytics.v1;
+
+import "google/protobuf/timestamp.proto";
+
+message EventMeta {
+  uint64 organization_id = 1;
+  google.protobuf.Timestamp timestamp = 2;
+  string event_id = 3;
+}
+
+enum EventKind {
+  EVENT_KIND_UNSPECIFIED = 0;
+}
+
+message BillingPlatformAnalyticsEvent {
+  EventMeta meta = 1;
+  EventKind kind = 2;
+}
