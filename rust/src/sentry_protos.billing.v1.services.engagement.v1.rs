@@ -61,6 +61,9 @@ pub struct EffectiveMonetaryGrant {
 pub struct GetMonetaryGrantsRequest {
     #[prost(uint64, tag = "1")]
     pub contract_id: u64,
+    /// UTC date for balance eligibility. Defaults to today.
+    #[prost(message, optional, tag = "2")]
+    pub effective_date: ::core::option::Option<super::super::super::Date>,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct GetMonetaryGrantsResponse {
@@ -302,6 +305,9 @@ pub struct AddMonetaryGrantRequest {
     /// for this many billing periods.
     #[prost(uint64, optional, tag = "6")]
     pub number_of_periods: ::core::option::Option<u64>,
+    /// First UTC day this one-time credit is unavailable. Omit for permanent credit.
+    #[prost(message, optional, tag = "7")]
+    pub expires_at: ::core::option::Option<super::super::super::Date>,
 }
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct AddMonetaryGrantResponse {}
@@ -667,6 +673,9 @@ pub struct GetAvailableTrialsResponse {
 pub struct GetContractBalanceRequest {
     #[prost(uint64, tag = "1")]
     pub contract_id: u64,
+    /// UTC date for balance eligibility. Defaults to today.
+    #[prost(message, optional, tag = "2")]
+    pub effective_date: ::core::option::Option<super::super::super::Date>,
 }
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetContractBalanceResponse {
@@ -853,6 +862,9 @@ pub struct StageRolloverBalanceRequest {
     /// Amount used in the previous contract that will be subtracted when carrying over the balance.
     #[prost(uint64, tag = "2")]
     pub amount_used_cents: u64,
+    /// UTC date for balance eligibility. Defaults to today.
+    #[prost(message, optional, tag = "3")]
+    pub effective_date: ::core::option::Option<super::super::super::Date>,
 }
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct StageRolloverBalanceResponse {}
@@ -862,6 +874,9 @@ pub struct StageRolloverMonetaryGrantsRequest {
     pub previous_contract_id: u64,
     #[prost(uint64, tag = "2")]
     pub balance_cents_used: u64,
+    /// UTC date for balance eligibility. Defaults to today.
+    #[prost(message, optional, tag = "3")]
+    pub effective_date: ::core::option::Option<super::super::super::Date>,
 }
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct StageRolloverMonetaryGrantsResponse {}
@@ -902,6 +917,9 @@ pub struct UpsertContractBalanceRequest {
     /// amount to be added to current balance
     #[prost(int64, tag = "2")]
     pub amount_cents: i64,
+    /// First UTC day this one-time credit is unavailable. Omit for permanent credit.
+    #[prost(message, optional, tag = "5")]
+    pub expires_at: ::core::option::Option<super::super::super::Date>,
     /// There may not be a previous contract if this is the first contract for the organization.
     #[prost(oneof = "upsert_contract_balance_request::PreviousContract", tags = "3, 4")]
     pub previous_contract: ::core::option::Option<

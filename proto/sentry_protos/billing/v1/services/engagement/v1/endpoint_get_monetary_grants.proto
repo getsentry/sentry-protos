@@ -2,6 +2,8 @@ syntax = "proto3";
 
 package sentry_protos.billing.v1.services.engagement.v1;
 
+import "sentry_protos/billing/v1/date.proto";
+
 enum EffectiveMonetaryType {
   EFFECTIVE_MONETARY_TYPE_UNSPECIFIED = 0;
   EFFECTIVE_MONETARY_TYPE_CENTS = 1;
@@ -23,6 +25,9 @@ message EffectiveMonetaryGrant {
 
 message GetMonetaryGrantsRequest {
   uint64 contract_id = 1;
+
+  // UTC date for balance eligibility. Defaults to today.
+  sentry_protos.billing.v1.Date effective_date = 2;
 }
 
 message GetMonetaryGrantsResponse {
