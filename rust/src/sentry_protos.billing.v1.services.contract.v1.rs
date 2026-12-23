@@ -1372,6 +1372,12 @@ pub struct RolloverContractRequest {
     /// starts now. Unset anchors the fresh term to now. Only valid with immediate.
     #[prost(message, optional, tag = "13")]
     pub override_term_start_ts: ::core::option::Option<::prost_types::Timestamp>,
+    /// Balance that expires with the new invoice, taken after ledger_withdrawals.
+    /// At most one per account_id. Written atomically with the invoice.
+    #[prost(message, repeated, tag = "14")]
+    pub ledger_expirations: ::prost::alloc::vec::Vec<
+        super::ledger::v1::LedgerExpiration,
+    >,
 }
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct RolloverContractResponse {
