@@ -2,28 +2,44 @@ syntax = "proto3";
 
 package sentry_protos.billing.v1.services.contract.v1;
 
-// Atomically claims an unpaid PlatformInvoice for charging by stamping
-// manual_payment_started_at. The same column is claimed by both the
-// manual Pay Now flow (via this endpoint) and the automated invoicing
-// job (inline in get_uncharged_invoices), so this write races on the
-// shared lock -- only one actor holds a claim at a time. Failed claims
-// surface as updated=false, letting the caller distinguish "already
-// paid" from "already claimed by another actor" by inspecting the
-// invoice state.
+// Atomically claims an unpaid invoice for one payment attempt. Every path that
+// collects an invoice claims this lock first, so only one attempt can collect
+// at a time.
 //
-// The column name is legacy: this stamp was originally set only on
-// manual Pay Now clicks, hence the "manual_payment_started_at" name.
-// It now doubles as the shared lock for the automated path too, but
-// the DB column and Python attribute must stay as manual_payment_started_at
-// -- a RenameField migration is blocked by django-zero-downtime-migrations
-// (unsafe column rename), and an attribute-only rename via db_column=
-// would still break old worker instances mid-deploy. The Python-side
-// surface has been generalized (charge_lock_inactive predicate,
-// CHARGE_LOCK_DURATION constant) to reflect the shared semantics.
+// The lock has two parts:
+//   - A lease, which keeps other attempts away and expires on its own.
+//   - A holder id, which names the attempt. It outlives the lease, because an
+//     abandoned attempt can still be paid after the lease expires. It is
+//     cleared when the attempt ends or the invoice is paid.
+//
+// The lease is stored in the manual_payment_started_at column. That name is
+// legacy: only the manual payment flow used to write it.
 message ClaimChargeLockRequest {
   uint64 invoice_id = 1;
+
+  // Opaque id of the payment attempt that takes the lock.
+  optional string holder_id = 2;
+
+  // Compare-and-swap on the current holder.
+  //
+  // Unset: the claim succeeds only when no lease is active and no holder is
+  // recorded.
+  //
+  // Set: the claim succeeds only when the recorded holder is exactly this
+  // value, whether or not the lease is active. An empty string means "no
+  // holder is recorded". Before replacing another attempt, the caller must
+  // make sure that attempt can no longer collect payment.
+  optional string expected_holder_id = 3;
 }
 
 message ClaimChargeLockResponse {
+  // False when the invoice is paid, does not exist, or is held by another
+  // attempt.
   bool updated = 1;
+
+  // The holder recorded after this call. Unset when there is none.
+  optional string holder_id = 2;
+
+  // Whether a lease is active after this call.
+  bool lease_active = 3;
 }
