@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package sentry_protos.billing.v1.services.contract.v1;
+
+import "google/protobuf/timestamp.proto";
+
+message RecordManualPaymentIntentRequest {
+  uint64 invoice_id = 1;
+  google.protobuf.Timestamp claimed_at = 2;
+  string payment_intent_id = 3;
+}
+
+message RecordManualPaymentIntentResponse {
+  // False if the original lease no longer protects this payment.
+  bool updated = 1;
+}

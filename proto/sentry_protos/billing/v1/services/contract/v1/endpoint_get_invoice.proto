@@ -12,4 +12,6 @@ message GetInvoiceRequest {
 
 message GetInvoiceResponse {
   Invoice invoice = 1;
+  // Only present while the original Pay Now lease is active.
+  optional string manual_payment_intent_id = 2;
 }
