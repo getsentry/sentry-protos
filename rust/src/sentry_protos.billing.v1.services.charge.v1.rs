@@ -72,6 +72,63 @@ pub struct PlatformRefund {
     #[prost(string, tag = "6")]
     pub stripe_charge_id: ::prost::alloc::string::String,
 }
+/// Cancels an open payment attempt, so that another one can safely replace it.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CancelPaymentAttemptRequest {
+    #[prost(uint64, tag = "1")]
+    pub organization_id: u64,
+    #[prost(uint64, tag = "2")]
+    pub invoice_id: u64,
+    /// The holder id recorded on the invoice's charge lock.
+    #[prost(string, tag = "3")]
+    pub attempt_id: ::prost::alloc::string::String,
+}
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CancelPaymentAttemptResponse {
+    #[prost(enumeration = "CancelPaymentAttemptOutcome", tag = "1")]
+    pub outcome: i32,
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum CancelPaymentAttemptOutcome {
+    Unspecified = 0,
+    /// The attempt is canceled and can never collect payment.
+    Canceled = 1,
+    /// The attempt had already collected payment. The charge is recorded.
+    Collected = 2,
+    /// The attempt could not be confirmed as canceled and may still collect
+    /// payment. Callers must not start another attempt.
+    Unresolved = 3,
+    /// The payment provider has no such attempt. Nothing can be paid through it,
+    /// but the caller that owns the id may still be about to start it.
+    NotFound = 4,
+}
+impl CancelPaymentAttemptOutcome {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "CANCEL_PAYMENT_ATTEMPT_OUTCOME_UNSPECIFIED",
+            Self::Canceled => "CANCEL_PAYMENT_ATTEMPT_OUTCOME_CANCELED",
+            Self::Collected => "CANCEL_PAYMENT_ATTEMPT_OUTCOME_COLLECTED",
+            Self::Unresolved => "CANCEL_PAYMENT_ATTEMPT_OUTCOME_UNRESOLVED",
+            Self::NotFound => "CANCEL_PAYMENT_ATTEMPT_OUTCOME_NOT_FOUND",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "CANCEL_PAYMENT_ATTEMPT_OUTCOME_UNSPECIFIED" => Some(Self::Unspecified),
+            "CANCEL_PAYMENT_ATTEMPT_OUTCOME_CANCELED" => Some(Self::Canceled),
+            "CANCEL_PAYMENT_ATTEMPT_OUTCOME_COLLECTED" => Some(Self::Collected),
+            "CANCEL_PAYMENT_ATTEMPT_OUTCOME_UNRESOLVED" => Some(Self::Unresolved),
+            "CANCEL_PAYMENT_ATTEMPT_OUTCOME_NOT_FOUND" => Some(Self::NotFound),
+            _ => None,
+        }
+    }
+}
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct CaptureChargeRequest {
     #[prost(enumeration = "ChargeMethod", tag = "1")]

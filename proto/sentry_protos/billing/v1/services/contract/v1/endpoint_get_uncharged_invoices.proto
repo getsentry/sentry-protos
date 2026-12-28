@@ -23,4 +23,9 @@ message GetUnchargedInvoicesResponse {
   // True if additional matching invoices existed beyond max_items and were
   // not included in this response.
   bool truncated = 2;
+
+  // Holder ids of earlier payment attempts whose lease expired, by invoice id.
+  // Such an attempt can still collect payment, so the caller must cancel it
+  // before it charges the invoice. Invoices with no such attempt are absent.
+  map<uint64, string> previous_holder_ids = 3;
 }

@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+package sentry_protos.billing.v1.services.invoicer.v1;
+
+enum AcquireChargeLockOutcome {
+  ACQUIRE_CHARGE_LOCK_OUTCOME_UNSPECIFIED = 0;
+  // The caller holds the lock under holder_id and may start a payment attempt.
+  ACQUIRE_CHARGE_LOCK_OUTCOME_ACQUIRED = 1;
+  // Another attempt holds the lock, or the invoice can no longer be claimed.
+  ACQUIRE_CHARGE_LOCK_OUTCOME_UNAVAILABLE = 2;
+  // The previous attempt had already collected payment. The invoice is now
+  // marked as paid.
+  ACQUIRE_CHARGE_LOCK_OUTCOME_ALREADY_PAID = 3;
+}
+
+// Takes an invoice's charge lock for a new payment attempt. When an earlier
+// attempt is still recorded on the lock, it is canceled first, and the lock
+// moves only if that cancellation succeeds.
+message AcquireChargeLockRequest {
+  uint64 invoice_id = 1;
+
+  // Also replace an attempt whose lease is still active. Set this only when a
+  // person asked for the new attempt. Otherwise only an attempt with an
+  // expired lease is replaced.
+  bool replace_active_attempt = 2;
+}
+
+message AcquireChargeLockResponse {
+  AcquireChargeLockOutcome outcome = 1;
+
+  // Set only when outcome is ACQUIRED.
+  optional string holder_id = 2;
+}

@@ -7,10 +7,16 @@ import "google/protobuf/timestamp.proto";
 // Records a failed charge attempt against an invoice.
 message RecordFailedChargeAttemptRequest {
   uint64 invoice_id = 1;
+
+  // The attempt that failed. When the charge lock names a different holder,
+  // that newer attempt replaced this one: nothing is recorded and its lock is
+  // kept.
+  optional string holder_id = 2;
 }
 
 message RecordFailedChargeAttemptResponse {
-  // True if a matching invoice was found and updated.
+  // True if a matching invoice was found and updated. False when another
+  // attempt holds the charge lock.
   bool updated = 1;
 
   // Post-update attempt_count on the invoice.
