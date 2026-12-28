@@ -39,6 +39,8 @@ from sentry_protos.snuba.v1.endpoint_trace_item_table_subscription_pb2 import (
 from sentry_protos.snuba.v1.request_common_pb2 import (
     RequestMeta,
     PageToken,
+    JoinAggregationComparisonFilter,
+    JoinAggregationFilter,
     TraceItemFilterWithType,
     TraceItemType,
     TraceItemName
@@ -1086,3 +1088,22 @@ def test_example_attribute_key_expression_literal() -> None:
             ),
         ),
     )
+
+
+def test_trace_item_filter_with_type_join_aggregation_filter() -> None:
+    req = TraceItemFilterWithType(
+        item_type=TraceItemType.TRACE_ITEM_TYPE_USER_SESSION_STATE,
+        join_key=TraceItemFilterWithType.JOIN_KEY_USER,
+        aggregation_filter=JoinAggregationFilter(
+            comparison_filter=JoinAggregationComparisonFilter(
+                aggregation=AttributeAggregation(
+                    aggregate=Function.FUNCTION_COUNT,
+                    key=AttributeKey(type=AttributeKey.TYPE_STRING, name="session.id"),
+                ),
+                op=JoinAggregationComparisonFilter.OP_GREATER_THAN,
+                val=5,
+            ),
+        ),
+    )
+
+    assert TraceItemFilterWithType.FromString(req.SerializeToString()) == req

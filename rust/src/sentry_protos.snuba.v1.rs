@@ -986,6 +986,147 @@ pub struct TraceItemFilterWithType {
     pub item_type: i32,
     #[prost(message, optional, tag = "2")]
     pub filter: ::core::option::Option<TraceItemFilter>,
+    #[prost(enumeration = "trace_item_filter_with_type::JoinKey", tag = "3")]
+    pub join_key: i32,
+    /// HAVING on the matching items grouped by join_key.
+    #[prost(message, optional, tag = "4")]
+    pub aggregation_filter: ::core::option::Option<JoinAggregationFilter>,
+}
+/// Nested message and enum types in `TraceItemFilterWithType`.
+pub mod trace_item_filter_with_type {
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum JoinKey {
+        /// Server default when unset.
+        Unspecified = 0,
+        Trace = 1,
+        Session = 2,
+        User = 3,
+    }
+    impl JoinKey {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "JOIN_KEY_UNSPECIFIED",
+                Self::Trace => "JOIN_KEY_TRACE",
+                Self::Session => "JOIN_KEY_SESSION",
+                Self::User => "JOIN_KEY_USER",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "JOIN_KEY_UNSPECIFIED" => Some(Self::Unspecified),
+                "JOIN_KEY_TRACE" => Some(Self::Trace),
+                "JOIN_KEY_SESSION" => Some(Self::Session),
+                "JOIN_KEY_USER" => Some(Self::User),
+                _ => None,
+            }
+        }
+    }
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct JoinAggregationComparisonFilter {
+    #[prost(message, optional, tag = "1")]
+    pub aggregation: ::core::option::Option<AttributeAggregation>,
+    #[prost(enumeration = "join_aggregation_comparison_filter::Op", tag = "2")]
+    pub op: i32,
+    #[prost(double, tag = "3")]
+    pub val: f64,
+}
+/// Nested message and enum types in `JoinAggregationComparisonFilter`.
+pub mod join_aggregation_comparison_filter {
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum Op {
+        Unspecified = 0,
+        LessThan = 1,
+        GreaterThan = 2,
+        LessThanOrEquals = 3,
+        GreaterThanOrEquals = 4,
+        Equals = 5,
+        NotEquals = 6,
+    }
+    impl Op {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "OP_UNSPECIFIED",
+                Self::LessThan => "OP_LESS_THAN",
+                Self::GreaterThan => "OP_GREATER_THAN",
+                Self::LessThanOrEquals => "OP_LESS_THAN_OR_EQUALS",
+                Self::GreaterThanOrEquals => "OP_GREATER_THAN_OR_EQUALS",
+                Self::Equals => "OP_EQUALS",
+                Self::NotEquals => "OP_NOT_EQUALS",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "OP_UNSPECIFIED" => Some(Self::Unspecified),
+                "OP_LESS_THAN" => Some(Self::LessThan),
+                "OP_GREATER_THAN" => Some(Self::GreaterThan),
+                "OP_LESS_THAN_OR_EQUALS" => Some(Self::LessThanOrEquals),
+                "OP_GREATER_THAN_OR_EQUALS" => Some(Self::GreaterThanOrEquals),
+                "OP_EQUALS" => Some(Self::Equals),
+                "OP_NOT_EQUALS" => Some(Self::NotEquals),
+                _ => None,
+            }
+        }
+    }
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct JoinAggregationAndFilter {
+    #[prost(message, repeated, tag = "1")]
+    pub filters: ::prost::alloc::vec::Vec<JoinAggregationFilter>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct JoinAggregationOrFilter {
+    #[prost(message, repeated, tag = "1")]
+    pub filters: ::prost::alloc::vec::Vec<JoinAggregationFilter>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct JoinAggregationFilter {
+    #[prost(oneof = "join_aggregation_filter::Value", tags = "1, 2, 3")]
+    pub value: ::core::option::Option<join_aggregation_filter::Value>,
+}
+/// Nested message and enum types in `JoinAggregationFilter`.
+pub mod join_aggregation_filter {
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
+    pub enum Value {
+        #[prost(message, tag = "1")]
+        AndFilter(super::JoinAggregationAndFilter),
+        #[prost(message, tag = "2")]
+        OrFilter(super::JoinAggregationOrFilter),
+        #[prost(message, tag = "3")]
+        ComparisonFilter(super::JoinAggregationComparisonFilter),
+    }
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct PageToken {
@@ -1115,6 +1256,7 @@ pub enum TraceItemType {
     ProcessingError = 13,
     WorkflowEngineEvaluation = 14,
     EnrichmentAttributes = 15,
+    UserSessionState = 16,
 }
 impl TraceItemType {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -1141,6 +1283,7 @@ impl TraceItemType {
                 "TRACE_ITEM_TYPE_WORKFLOW_ENGINE_EVALUATION"
             }
             Self::EnrichmentAttributes => "TRACE_ITEM_TYPE_ENRICHMENT_ATTRIBUTES",
+            Self::UserSessionState => "TRACE_ITEM_TYPE_USER_SESSION_STATE",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -1164,6 +1307,7 @@ impl TraceItemType {
                 Some(Self::WorkflowEngineEvaluation)
             }
             "TRACE_ITEM_TYPE_ENRICHMENT_ATTRIBUTES" => Some(Self::EnrichmentAttributes),
+            "TRACE_ITEM_TYPE_USER_SESSION_STATE" => Some(Self::UserSessionState),
             _ => None,
         }
     }

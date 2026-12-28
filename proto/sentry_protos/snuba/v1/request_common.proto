@@ -4,6 +4,7 @@ package sentry_protos.snuba.v1;
 
 import "google/protobuf/timestamp.proto";
 import "sentry_protos/snuba/v1/downsampled_storage.proto";
+import "sentry_protos/snuba/v1/trace_item_attribute.proto";
 import "sentry_protos/snuba/v1/trace_item_filter.proto";
 
 message RequestMeta {
@@ -85,11 +86,56 @@ enum TraceItemType {
   TRACE_ITEM_TYPE_PROCESSING_ERROR = 13;
   TRACE_ITEM_TYPE_WORKFLOW_ENGINE_EVALUATION = 14;
   TRACE_ITEM_TYPE_ENRICHMENT_ATTRIBUTES = 15;
+  TRACE_ITEM_TYPE_USER_SESSION_STATE = 16;
 }
 
 message TraceItemFilterWithType {
+  enum JoinKey {
+    // Server default when unset.
+    JOIN_KEY_UNSPECIFIED = 0;
+    JOIN_KEY_TRACE = 1;
+    JOIN_KEY_SESSION = 2;
+    JOIN_KEY_USER = 3;
+  }
+
   TraceItemType item_type = 1;
   TraceItemFilter filter = 2;
+  JoinKey join_key = 3;
+
+  // HAVING on the matching items grouped by join_key.
+  JoinAggregationFilter aggregation_filter = 4;
+}
+
+message JoinAggregationComparisonFilter {
+  enum Op {
+    OP_UNSPECIFIED = 0;
+    OP_LESS_THAN = 1;
+    OP_GREATER_THAN = 2;
+    OP_LESS_THAN_OR_EQUALS = 3;
+    OP_GREATER_THAN_OR_EQUALS = 4;
+    OP_EQUALS = 5;
+    OP_NOT_EQUALS = 6;
+  }
+
+  AttributeAggregation aggregation = 1;
+  Op op = 2;
+  double val = 3;
+}
+
+message JoinAggregationAndFilter {
+  repeated JoinAggregationFilter filters = 1;
+}
+
+message JoinAggregationOrFilter {
+  repeated JoinAggregationFilter filters = 1;
+}
+
+message JoinAggregationFilter {
+  oneof value {
+    JoinAggregationAndFilter and_filter = 1;
+    JoinAggregationOrFilter or_filter = 2;
+    JoinAggregationComparisonFilter comparison_filter = 3;
+  }
 }
 
 message PageToken {
