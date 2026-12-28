@@ -659,6 +659,9 @@ pub struct Invoice {
     /// records. Unset on contract invoices.
     #[prost(string, optional, tag = "18")]
     pub client_id: ::core::option::Option<::prost::alloc::string::String>,
+    /// Only present while the charge claim is active.
+    #[prost(message, optional, tag = "19")]
+    pub active_charge_claim: ::core::option::Option<::prost_types::Timestamp>,
 }
 /// What paying, or failing to pay, an invoice does to the organization's
 /// account status. Retries and payment emails apply under every policy.
@@ -892,6 +895,8 @@ pub struct ClaimChargeLockRequest {
 pub struct ClaimChargeLockResponse {
     #[prost(bool, tag = "1")]
     pub updated: bool,
+    #[prost(message, optional, tag = "2")]
+    pub claimed_at: ::core::option::Option<::prost_types::Timestamp>,
 }
 /// Closes an unpaid invoice so its payment is never retried: clears
 /// needs_charged along with any pending retry or manual-payment claim, so the
@@ -1272,6 +1277,9 @@ pub struct RecordFailedChargeAttemptResponse {
 pub struct ReleaseChargeLockRequest {
     #[prost(uint64, tag = "1")]
     pub invoice_id: u64,
+    /// Prevent a late response from releasing a newer claim.
+    #[prost(message, optional, tag = "2")]
+    pub claimed_at: ::core::option::Option<::prost_types::Timestamp>,
 }
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ReleaseChargeLockResponse {
