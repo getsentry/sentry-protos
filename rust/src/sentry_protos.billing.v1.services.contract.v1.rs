@@ -883,10 +883,16 @@ pub struct AddUserConfigsResponse {
 /// would still break old worker instances mid-deploy. The Python-side
 /// surface has been generalized (charge_lock_inactive predicate,
 /// CHARGE_LOCK_DURATION constant) to reflect the shared semantics.
-#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ClaimChargeLockRequest {
     #[prost(uint64, tag = "1")]
     pub invoice_id: u64,
+    /// The payment that this claim protects. The claim and this ID are stored
+    /// together. If absent, the claim clears any ID from an earlier claim.
+    #[prost(string, optional, tag = "2")]
+    pub external_payment_intent_id: ::core::option::Option<
+        ::prost::alloc::string::String,
+    >,
 }
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ClaimChargeLockResponse {
@@ -1103,6 +1109,11 @@ pub struct GetInvoiceRequest {
 pub struct GetInvoiceResponse {
     #[prost(message, optional, tag = "1")]
     pub invoice: ::core::option::Option<Invoice>,
+    /// Only present while the claim that stored it is active.
+    #[prost(string, optional, tag = "2")]
+    pub external_payment_intent_id: ::core::option::Option<
+        ::prost::alloc::string::String,
+    >,
 }
 /// Batch-resolves PlatformInvoice ids to their guids. Caller is responsible
 /// for passing only ids it has the right to see; this endpoint does not
@@ -1264,9 +1275,8 @@ pub struct RecordFailedChargeAttemptResponse {
 }
 /// Releases the shared charge lock on an unpaid invoice by NULLing
 /// manual_payment_started_at. Used by the manual Pay Now endpoint when
-/// the Stripe PaymentIntent.create call fails after the lock was
-/// acquired -- releasing keeps the inline-cutoff window from delaying
-/// automated retries by up to 24h. See endpoint_claim_charge_lock.proto
+/// the 3D Secure payment that holds the lock can no longer be completed --
+/// releasing lets the customer start a new payment. See endpoint_claim_charge_lock.proto
 /// for the paired claim endpoint and the legacy column-name context.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ReleaseChargeLockRequest {
