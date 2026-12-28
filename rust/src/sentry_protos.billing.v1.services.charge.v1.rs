@@ -198,23 +198,21 @@ pub struct GetChargeByStripeIdResponse {
     #[prost(message, optional, tag = "1")]
     pub charge: ::core::option::Option<PlatformCharge>,
 }
-/// Looks up the PaymentIntent an invoice is currently waiting on, if any.
-///
-/// An invoice is "waiting" when its most recent charge attempt stopped at 3D
-/// Secure: the issuer asked for authentication, nobody has provided it yet, and
-/// the intent is still sitting in requires_action on Stripe's side.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetResumablePaymentIntentRequest {
     #[prost(uint64, tag = "1")]
     pub invoice_id: u64,
+    /// Pay Now can also resume a pending manual payment under this exact lease.
+    /// Other callers only receive charges waiting on 3D Secure.
+    #[prost(message, optional, tag = "2")]
+    pub charge_claimed_at: ::core::option::Option<::prost_types::Timestamp>,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetResumablePaymentIntentResponse {
-    /// Unset when the invoice is not waiting on authentication -- it was paid, it
-    /// failed for some other reason, or it has never been charged. Callers treat
-    /// an unset id as "start a fresh charge".
     #[prost(string, optional, tag = "1")]
     pub payment_intent_id: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(bool, tag = "2")]
+    pub is_manual_payment: bool,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Charge {
@@ -308,6 +306,22 @@ pub struct RecordChargeRefundsResponse {
     #[prost(message, repeated, tag = "2")]
     pub new_refunds: ::prost::alloc::vec::Vec<PlatformRefund>,
 }
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RecordManualPaymentIntentRequest {
+    #[prost(uint64, tag = "1")]
+    pub organization_id: u64,
+    #[prost(uint64, tag = "2")]
+    pub invoice_id: u64,
+    #[prost(uint64, tag = "3")]
+    pub amount_cents: u64,
+    #[prost(string, tag = "4")]
+    pub payment_intent_id: ::prost::alloc::string::String,
+    /// Start of the attempt, as returned by ClaimChargeLock.
+    #[prost(message, optional, tag = "5")]
+    pub claimed_at: ::core::option::Option<::prost_types::Timestamp>,
+}
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RecordManualPaymentIntentResponse {}
 /// Records a charge that an external billing provider has already collected.
 /// The charge is upserted by invoice id; this service does not contact the
 /// provider or collect payment itself.

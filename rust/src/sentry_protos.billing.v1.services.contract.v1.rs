@@ -892,6 +892,9 @@ pub struct ClaimChargeLockRequest {
 pub struct ClaimChargeLockResponse {
     #[prost(bool, tag = "1")]
     pub updated: bool,
+    /// Identifies the lease that a subsequent Pay Now intent belongs to.
+    #[prost(message, optional, tag = "2")]
+    pub claimed_at: ::core::option::Option<::prost_types::Timestamp>,
 }
 /// Closes an unpaid invoice so its payment is never retried: clears
 /// needs_charged along with any pending retry or manual-payment claim, so the
@@ -1103,6 +1106,9 @@ pub struct GetInvoiceRequest {
 pub struct GetInvoiceResponse {
     #[prost(message, optional, tag = "1")]
     pub invoice: ::core::option::Option<Invoice>,
+    /// Only set while the unpaid invoice has an active charge lease.
+    #[prost(message, optional, tag = "2")]
+    pub charge_claimed_at: ::core::option::Option<::prost_types::Timestamp>,
 }
 /// Batch-resolves PlatformInvoice ids to their guids. Caller is responsible
 /// for passing only ids it has the right to see; this endpoint does not

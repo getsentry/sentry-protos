@@ -2,6 +2,8 @@ syntax = "proto3";
 
 package sentry_protos.billing.v1.services.contract.v1;
 
+import "google/protobuf/timestamp.proto";
+
 // Atomically claims an unpaid PlatformInvoice for charging by stamping
 // manual_payment_started_at. The same column is claimed by both the
 // manual Pay Now flow (via this endpoint) and the automated invoicing
@@ -26,4 +28,6 @@ message ClaimChargeLockRequest {
 
 message ClaimChargeLockResponse {
   bool updated = 1;
+  // Identifies the lease that a subsequent Pay Now intent belongs to.
+  google.protobuf.Timestamp claimed_at = 2;
 }
