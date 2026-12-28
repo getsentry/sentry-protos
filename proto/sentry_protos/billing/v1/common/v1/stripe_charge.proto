@@ -44,4 +44,5 @@ message StripeCharge {
   // no refunds. The list reflects the state of refunds at the time the
   // webhook was emitted.
   repeated StripeRefund refunds = 9;
+  optional string payment_intent_id = 10;
 }
