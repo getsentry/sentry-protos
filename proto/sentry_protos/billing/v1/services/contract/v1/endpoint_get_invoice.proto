@@ -2,6 +2,7 @@ syntax = "proto3";
 
 package sentry_protos.billing.v1.services.contract.v1;
 
+import "google/protobuf/timestamp.proto";
 import "sentry_protos/billing/v1/services/contract/v1/invoice.proto";
 
 message GetInvoiceRequest {
@@ -12,4 +13,6 @@ message GetInvoiceRequest {
 
 message GetInvoiceResponse {
   Invoice invoice = 1;
+  // Only set while the unpaid invoice has an active charge lease.
+  google.protobuf.Timestamp charge_claimed_at = 2;
 }
