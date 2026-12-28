@@ -77,4 +77,7 @@ message Invoice {
   // invoice to learn its outcome and maps idempotency_key back to its own
   // records. Unset on contract invoices.
   optional string client_id = 18;
+
+  // Only present while the charge claim is active.
+  google.protobuf.Timestamp active_charge_claim = 19;
 }

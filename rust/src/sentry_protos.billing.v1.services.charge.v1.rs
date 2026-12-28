@@ -157,6 +157,47 @@ impl ChargeMethod {
         }
     }
 }
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreatePaymentIntentRequest {
+    #[prost(uint64, tag = "1")]
+    pub invoice_id: u64,
+    #[prost(uint64, tag = "2")]
+    pub organization_id: u64,
+    #[prost(string, tag = "3")]
+    pub invoice_guid: ::prost::alloc::string::String,
+    #[prost(uint64, tag = "4")]
+    pub amount_cents: u64,
+    #[prost(string, tag = "5")]
+    pub customer_stripe_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "6")]
+    pub user_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "7")]
+    pub claimed_at: ::core::option::Option<::prost_types::Timestamp>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct PaymentIntent {
+    #[prost(string, tag = "1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub status: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub client_secret: ::prost::alloc::string::String,
+    #[prost(uint64, tag = "4")]
+    pub amount: u64,
+    #[prost(string, tag = "5")]
+    pub currency: ::prost::alloc::string::String,
+    #[prost(string, tag = "6")]
+    pub customer: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "7")]
+    pub paid_charge: ::core::option::Option<
+        super::super::super::common::v1::StripeCharge,
+    >,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreatePaymentIntentResponse {
+    #[prost(message, optional, tag = "1")]
+    pub intent: ::core::option::Option<PaymentIntent>,
+}
 /// Upserts a PlatformCharge for an already-resolved invoice. Caller passes the
 /// invoice_id / organization_id (resolved upstream, typically by
 /// InvoicerService.materialize_platform_charge calling
@@ -198,23 +239,28 @@ pub struct GetChargeByStripeIdResponse {
     #[prost(message, optional, tag = "1")]
     pub charge: ::core::option::Option<PlatformCharge>,
 }
-/// Looks up the PaymentIntent an invoice is currently waiting on, if any.
-///
-/// An invoice is "waiting" when its most recent charge attempt stopped at 3D
-/// Secure: the issuer asked for authentication, nobody has provided it yet, and
-/// the intent is still sitting in requires_action on Stripe's side.
-#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetResumablePaymentIntentRequest {
     #[prost(uint64, tag = "1")]
     pub invoice_id: u64,
+    /// Pay Now can also resume an unsubmitted form under this exact claim.
+    #[prost(message, optional, tag = "2")]
+    pub active_charge_claim: ::core::option::Option<::prost_types::Timestamp>,
+    /// Other callers only need to know whether a 3DS challenge exists.
+    #[prost(bool, tag = "3")]
+    pub retrieve_from_stripe: bool,
+    /// Only the user who opened a manual form can retrieve its client secret.
+    #[prost(string, tag = "4")]
+    pub user_id: ::prost::alloc::string::String,
 }
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+#[derive(Clone, PartialEq, ::prost::Message)]
 pub struct GetResumablePaymentIntentResponse {
-    /// Unset when the invoice is not waiting on authentication -- it was paid, it
-    /// failed for some other reason, or it has never been charged. Callers treat
-    /// an unset id as "start a fresh charge".
     #[prost(string, optional, tag = "1")]
     pub payment_intent_id: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(message, optional, tag = "2")]
+    pub intent: ::core::option::Option<PaymentIntent>,
+    #[prost(bool, tag = "3")]
+    pub manual: bool,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Charge {

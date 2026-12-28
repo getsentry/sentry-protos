@@ -1060,6 +1060,8 @@ pub struct StripeCharge {
     /// webhook was emitted.
     #[prost(message, repeated, tag = "9")]
     pub refunds: ::prost::alloc::vec::Vec<StripeRefund>,
+    #[prost(string, optional, tag = "10")]
+    pub payment_intent_id: ::core::option::Option<::prost::alloc::string::String>,
 }
 /// A bank can ask the customer to verify a payment before it releases the money.
 /// This carries that request and what the browser needs to answer it.
