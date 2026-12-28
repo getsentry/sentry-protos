@@ -1108,7 +1108,9 @@ pub struct GetInvoiceResponse {
     pub invoice: ::core::option::Option<Invoice>,
     /// Only present while the original Pay Now lease is active.
     #[prost(string, optional, tag = "2")]
-    pub manual_payment_intent_id: ::core::option::Option<::prost::alloc::string::String>,
+    pub external_payment_intent_id: ::core::option::Option<
+        ::prost::alloc::string::String,
+    >,
 }
 /// Batch-resolves PlatformInvoice ids to their guids. Caller is responsible
 /// for passing only ids it has the right to see; this endpoint does not
@@ -1249,6 +1251,21 @@ pub struct MarkInvoicePaidResponse {
     #[prost(message, optional, tag = "2")]
     pub invoice: ::core::option::Option<Invoice>,
 }
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RecordExternalPaymentIntentRequest {
+    #[prost(uint64, tag = "1")]
+    pub invoice_id: u64,
+    #[prost(message, optional, tag = "2")]
+    pub claimed_at: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(string, tag = "3")]
+    pub external_payment_intent_id: ::prost::alloc::string::String,
+}
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RecordExternalPaymentIntentResponse {
+    /// False if the original lease no longer protects this payment.
+    #[prost(bool, tag = "1")]
+    pub updated: bool,
+}
 /// Records a failed charge attempt against an invoice.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct RecordFailedChargeAttemptRequest {
@@ -1267,21 +1284,6 @@ pub struct RecordFailedChargeAttemptResponse {
     /// schedule has been exhausted and no further automatic retries will run.
     #[prost(message, optional, tag = "3")]
     pub next_payment_attempt: ::core::option::Option<::prost_types::Timestamp>,
-}
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct RecordManualPaymentIntentRequest {
-    #[prost(uint64, tag = "1")]
-    pub invoice_id: u64,
-    #[prost(message, optional, tag = "2")]
-    pub claimed_at: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(string, tag = "3")]
-    pub payment_intent_id: ::prost::alloc::string::String,
-}
-#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct RecordManualPaymentIntentResponse {
-    /// False if the original lease no longer protects this payment.
-    #[prost(bool, tag = "1")]
-    pub updated: bool,
 }
 /// Releases the shared charge lock on an unpaid invoice by NULLing
 /// manual_payment_started_at. Used by the manual Pay Now endpoint when
