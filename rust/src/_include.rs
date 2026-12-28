@@ -3,6 +3,11 @@ pub mod sentry_protos {
     pub mod billing {
         pub mod v1 {
             include!("sentry_protos.billing.v1.rs");
+            pub mod analytics {
+                pub mod v1 {
+                    include!("sentry_protos.billing.v1.analytics.v1.rs");
+                }
+            }
             pub mod common {
                 pub mod v1 {
                     include!("sentry_protos.billing.v1.common.v1.rs");
