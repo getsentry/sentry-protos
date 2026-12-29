@@ -561,6 +561,32 @@ pub struct CreateTrialResponse {
     pub created: bool,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ExtendTrialRequest {
+    #[prost(uint64, tag = "1")]
+    pub organization_id: u64,
+    #[prost(message, optional, tag = "2")]
+    pub end_date: ::core::option::Option<super::super::super::Date>,
+    #[prost(oneof = "extend_trial_request::Scope", tags = "3, 4")]
+    pub scope: ::core::option::Option<extend_trial_request::Scope>,
+}
+/// Nested message and enum types in `ExtendTrialRequest`.
+pub mod extend_trial_request {
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
+    pub enum Scope {
+        #[prost(string, tag = "3")]
+        LineItemUid(::prost::alloc::string::String),
+        #[prost(string, tag = "4")]
+        PackageUid(::prost::alloc::string::String),
+    }
+}
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ExtendTrialResponse {
+    #[prost(message, optional, tag = "1")]
+    pub previous_end_date: ::core::option::Option<super::super::super::Date>,
+    #[prost(message, optional, tag = "2")]
+    pub end_date: ::core::option::Option<super::super::super::Date>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct UnitGrant {
     #[prost(string, tag = "1")]
     pub line_item_uid: ::prost::alloc::string::String,
@@ -895,6 +921,30 @@ pub mod start_trial_request {
 }
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct StartTrialResponse {}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct StopTrialRequest {
+    #[prost(uint64, tag = "1")]
+    pub organization_id: u64,
+    #[prost(oneof = "stop_trial_request::Scope", tags = "2, 3")]
+    pub scope: ::core::option::Option<stop_trial_request::Scope>,
+}
+/// Nested message and enum types in `StopTrialRequest`.
+pub mod stop_trial_request {
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
+    pub enum Scope {
+        #[prost(string, tag = "2")]
+        LineItemUid(::prost::alloc::string::String),
+        #[prost(string, tag = "3")]
+        PackageUid(::prost::alloc::string::String),
+    }
+}
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct StopTrialResponse {
+    #[prost(message, optional, tag = "1")]
+    pub previous_end_date: ::core::option::Option<super::super::super::Date>,
+    #[prost(message, optional, tag = "2")]
+    pub end_date: ::core::option::Option<super::super::super::Date>,
+}
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct UpsertContractBalanceRequest {
     #[prost(uint64, tag = "1")]

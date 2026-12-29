@@ -1,3 +1,21 @@
+## 0.146.0
+
+### New Features ✨
+
+- (engagement) Define trial stop endpoint by @volokluev with @getsantry in [#590](https://github.com/getsentry/sentry-protos/pull/590)
+
+## 0.145.0
+
+### New Features ✨
+
+- (engagement) Define trial extension endpoint by @volokluev with @getsantry in [#589](https://github.com/getsentry/sentry-protos/pull/589)
+
+## 0.144.0
+
+### New Features ✨
+
+- (billing) Associate Pay Now intents with the original invoice lease by @volokluev in [#585](https://github.com/getsentry/sentry-protos/pull/585)
+
 ## 0.143.0
 
 ### New Features ✨
