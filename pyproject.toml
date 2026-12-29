@@ -13,14 +13,20 @@ dev = [
     "mypy==1.10.1",
     "mypy-protobuf==3.6.0",
     "pre-commit==3.7.1",
-    "protobuf==5.29.5",
-    "pytest==8.3.3",
+    "protobuf==5.29.6",
+    "pytest==9.0.3",
     "types-protobuf==5.27.0.20240626",
 ]
 docs = ["sabledocs"]
 
 [tool.uv]
 package = false
+
+[[tool.uv.index]]
+# Sentry's mirror of public PyPI, which screens packages with Socket.
+name = "sfw"
+url = "https://sfw.security.sentry.io/pypi/simple"
+default = true
 
 [tool.uv.workspace]
 members = ["js2proto"]
