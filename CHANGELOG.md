@@ -1,3 +1,14 @@
+## 0.147.0
+
+### New Features ✨
+
+- (billing) Support expiry dates on monetary balance credits by @hybrendan with @getsantry in [#579](https://github.com/getsentry/sentry-protos/pull/579)
+
+### Internal Changes 🔧
+
+- Bump protobuf, pytest and jinja2 past open advisories by @joshuarli with @sentry-junior in [#593](https://github.com/getsentry/sentry-protos/pull/593)
+- Manage Python dependencies with uv and drop devenv by @joshuarli with @sentry-junior in [#591](https://github.com/getsentry/sentry-protos/pull/591)
+
 ## 0.146.0
 
 ### New Features ✨
