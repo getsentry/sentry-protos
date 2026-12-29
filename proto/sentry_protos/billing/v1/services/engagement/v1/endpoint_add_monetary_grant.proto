@@ -2,6 +2,7 @@ syntax = "proto3";
 
 package sentry_protos.billing.v1.services.engagement.v1;
 
+import "sentry_protos/billing/v1/date.proto";
 import "sentry_protos/billing/v1/services/engagement/v1/recurring_credit.proto";
 
 message AddMonetaryGrantRequest {
@@ -17,6 +18,9 @@ message AddMonetaryGrantRequest {
   // Omit for a one-time balance top-up. When set, creates a recurring credit
   // for this many billing periods.
   optional uint64 number_of_periods = 6;
+
+  // First UTC day this one-time credit is unavailable. Omit for permanent credit.
+  sentry_protos.billing.v1.Date expires_at = 7;
 }
 
 message AddMonetaryGrantResponse {}
