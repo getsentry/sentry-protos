@@ -2,6 +2,8 @@ syntax = "proto3";
 
 package sentry_protos.billing.v1.services.engagement.v1;
 
+import "sentry_protos/billing/v1/date.proto";
+
 message RedeemPromoCodeRequest {
   string code = 1;
   uint64 user_id = 2;
@@ -15,4 +17,6 @@ message RedeemPromoCodeResponse {
   optional uint64 duration = 4;
   optional string code = 5;
   optional string campaign = 6;
+  // First UTC day the redeemed credit is unavailable. Absent for permanent credit.
+  sentry_protos.billing.v1.Date credit_expires_at = 7;
 }

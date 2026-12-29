@@ -841,6 +841,9 @@ pub struct RedeemPromoCodeResponse {
     pub code: ::core::option::Option<::prost::alloc::string::String>,
     #[prost(string, optional, tag = "6")]
     pub campaign: ::core::option::Option<::prost::alloc::string::String>,
+    /// First UTC day the redeemed credit is unavailable. Absent for permanent credit.
+    #[prost(message, optional, tag = "7")]
+    pub credit_expires_at: ::core::option::Option<super::super::super::Date>,
 }
 /// Clears an organization's ended product trials for one line item so it can start another.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]

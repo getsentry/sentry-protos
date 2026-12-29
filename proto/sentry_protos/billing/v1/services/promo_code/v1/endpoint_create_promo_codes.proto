@@ -3,6 +3,7 @@ syntax = "proto3";
 package sentry_protos.billing.v1.services.promo_code.v1;
 
 import "google/protobuf/timestamp.proto";
+import "sentry_protos/billing/v1/date.proto";
 import "sentry_protos/billing/v1/services/promo_code/v1/promo_code.proto";
 
 message CreatePromoCodesRequest {
@@ -20,6 +21,14 @@ message CreatePromoCodesRequest {
   // When absent, the service defaults to true.
   optional bool active = 9;
   optional uint64 user_id = 10;
+
+  // When a one-time balance credit expires. Unset means the credit is permanent.
+  oneof credit_expiry {
+    // First UTC day the credit is unavailable. The code cannot be redeemed from this day.
+    sentry_protos.billing.v1.Date credit_expires_at = 11;
+    // Months the credit lasts, counted from the UTC day it is redeemed.
+    uint32 credit_expires_after_months = 12;
+  }
 }
 
 message CreatePromoCodesResponse {

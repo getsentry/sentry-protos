@@ -22,6 +22,22 @@ pub struct PromoCodeData {
     pub num_claims: u64,
     #[prost(string, optional, tag = "10")]
     pub campaign: ::core::option::Option<::prost::alloc::string::String>,
+    /// When a one-time balance credit expires. Unset means the credit is permanent.
+    #[prost(oneof = "promo_code_data::CreditExpiry", tags = "11, 12")]
+    pub credit_expiry: ::core::option::Option<promo_code_data::CreditExpiry>,
+}
+/// Nested message and enum types in `PromoCodeData`.
+pub mod promo_code_data {
+    /// When a one-time balance credit expires. Unset means the credit is permanent.
+    #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Oneof)]
+    pub enum CreditExpiry {
+        /// First UTC day the credit is unavailable. The code cannot be redeemed from this day.
+        #[prost(message, tag = "11")]
+        CreditExpiresAt(super::super::super::super::Date),
+        /// Months the credit lasts, counted from the UTC day it is redeemed.
+        #[prost(uint32, tag = "12")]
+        CreditExpiresAfterMonths(u32),
+    }
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
@@ -96,6 +112,22 @@ pub struct CreatePromoCodesRequest {
     pub active: ::core::option::Option<bool>,
     #[prost(uint64, optional, tag = "10")]
     pub user_id: ::core::option::Option<u64>,
+    /// When a one-time balance credit expires. Unset means the credit is permanent.
+    #[prost(oneof = "create_promo_codes_request::CreditExpiry", tags = "11, 12")]
+    pub credit_expiry: ::core::option::Option<create_promo_codes_request::CreditExpiry>,
+}
+/// Nested message and enum types in `CreatePromoCodesRequest`.
+pub mod create_promo_codes_request {
+    /// When a one-time balance credit expires. Unset means the credit is permanent.
+    #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Oneof)]
+    pub enum CreditExpiry {
+        /// First UTC day the credit is unavailable. The code cannot be redeemed from this day.
+        #[prost(message, tag = "11")]
+        CreditExpiresAt(super::super::super::super::Date),
+        /// Months the credit lasts, counted from the UTC day it is redeemed.
+        #[prost(uint32, tag = "12")]
+        CreditExpiresAfterMonths(u32),
+    }
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct CreatePromoCodesResponse {
