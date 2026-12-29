@@ -921,6 +921,30 @@ pub mod start_trial_request {
 }
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct StartTrialResponse {}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct StopTrialRequest {
+    #[prost(uint64, tag = "1")]
+    pub organization_id: u64,
+    #[prost(oneof = "stop_trial_request::Scope", tags = "2, 3")]
+    pub scope: ::core::option::Option<stop_trial_request::Scope>,
+}
+/// Nested message and enum types in `StopTrialRequest`.
+pub mod stop_trial_request {
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
+    pub enum Scope {
+        #[prost(string, tag = "2")]
+        LineItemUid(::prost::alloc::string::String),
+        #[prost(string, tag = "3")]
+        PackageUid(::prost::alloc::string::String),
+    }
+}
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct StopTrialResponse {
+    #[prost(message, optional, tag = "1")]
+    pub previous_end_date: ::core::option::Option<super::super::super::Date>,
+    #[prost(message, optional, tag = "2")]
+    pub end_date: ::core::option::Option<super::super::super::Date>,
+}
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct UpsertContractBalanceRequest {
     #[prost(uint64, tag = "1")]
