@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package sentry_protos.billing.v1.services.promo_code.v1;
+
+import "sentry_protos/billing/v1/services/promo_code/v1/promo_code.proto";
+
+message ClaimPromoCodeRequest {
+  string code = 1;
+  uint64 user_id = 2;
+  // An organization may not exist yet when claiming during signup.
+  optional uint64 organization_id = 3;
+}
+
+message ClaimPromoCodeResponse {
+  // Absent when the code does not exist or the claim was rejected.
+  PromoCodeData promo_code = 1;
+}

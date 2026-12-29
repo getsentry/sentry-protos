@@ -22,6 +22,9 @@ package sentry_protos.billing.v1.services.contract.v1;
 // CHARGE_LOCK_DURATION constant) to reflect the shared semantics.
 message ClaimChargeLockRequest {
   uint64 invoice_id = 1;
+  // The payment that this claim protects. The claim and this ID are stored
+  // together. If absent, the claim clears any ID from an earlier claim.
+  optional string external_payment_intent_id = 2;
 }
 
 message ClaimChargeLockResponse {

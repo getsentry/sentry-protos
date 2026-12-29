@@ -40,7 +40,8 @@ stay covered by both:
 sentry-protos makes it easy to develop and test protobuf/grpc changes locally before making
 pull requests.
 
-You'll need a local clone of this repository to start.
+You'll need a local clone of this repository and [uv](https://docs.astral.sh/uv/) to start.
+Run `make setup` once to create `.venv` and install the git hooks.
 
 ### Python
 
@@ -54,16 +55,16 @@ Then install the python bindings into your application venv. Prefer this
 from the **application** checkout (so direnv keeps that venv active):
 
 ```shell
-pip install -e ../sentry-protos/py --config-settings editable_mode=strict
+uv pip install -e ../sentry-protos/py --config-settings editable_mode=strict
 ```
 
-Always use `editable_mode=strict`. Bare `pip install -e` uses setuptools'
+Always use `editable_mode=strict`. Bare `uv pip install -e` uses setuptools'
 lenient MetaPathFinder mode: Python imports still work, but **mypy** cannot
 resolve packages and reports mass `import-not-found` errors for
 `sentry_protos.*`. Fix by reinstalling with `strict`, or by installing a
 built wheel instead of an editable install.
 
-Optional helper from the sentry-protos root (only when `pip` is already the
+Optional helper from the sentry-protos root (only when `VIRTUAL_ENV` is already the
 application env — this repo's direnv activates its own `.venv` on enter):
 
 ```shell

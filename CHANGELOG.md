@@ -1,3 +1,43 @@
+## 0.146.0
+
+### New Features ✨
+
+- (engagement) Define trial stop endpoint by @volokluev with @getsantry in [#590](https://github.com/getsentry/sentry-protos/pull/590)
+
+## 0.145.0
+
+### New Features ✨
+
+- (engagement) Define trial extension endpoint by @volokluev with @getsantry in [#589](https://github.com/getsentry/sentry-protos/pull/589)
+
+## 0.144.0
+
+### New Features ✨
+
+- (billing) Associate Pay Now intents with the original invoice lease by @volokluev in [#585](https://github.com/getsentry/sentry-protos/pull/585)
+
+## 0.143.0
+
+### New Features ✨
+
+- (billing-platform) Report unallocated spend allocation usage by @hybrendan and @claude with @getsantry in [#571](https://github.com/getsentry/sentry-protos/pull/571)
+
+## 0.142.0
+
+### New Features ✨
+
+- (billing-platform) Add ledger balance expiration by @volokluev with @getsantry in [#582](https://github.com/getsentry/sentry-protos/pull/582)
+
+## 0.141.0
+
+### New Features ✨
+
+- (billing-platform) Add PromoCodeService protobufs by @hybrendan with @getsantry in [#578](https://github.com/getsentry/sentry-protos/pull/578)
+
+### Internal Changes 🔧
+
+- (craft) Stop publishing to internal pypi by @joshuarli with @sentry-junior in [#576](https://github.com/getsentry/sentry-protos/pull/576)
+
 ## 0.140.0
 
 ### New Features ✨

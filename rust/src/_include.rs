@@ -110,6 +110,11 @@ pub mod sentry_protos {
                         include!("sentry_protos.billing.v1.services.projection.v1.rs");
                     }
                 }
+                pub mod promo_code {
+                    pub mod v1 {
+                        include!("sentry_protos.billing.v1.services.promo_code.v1.rs");
+                    }
+                }
                 pub mod quotas {
                     pub mod v1 {
                         include!("sentry_protos.billing.v1.services.quotas.v1.rs");

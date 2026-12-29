@@ -11,6 +11,8 @@ enum LedgerEntryType {
   LEDGER_ENTRY_TYPE_DEPOSIT = 1;
   // Credit used, e.g. the credit-only usage tallied at contract rollover.
   LEDGER_ENTRY_TYPE_WITHDRAWAL = 2;
+  // Balance taken out because the account's most recent deposit is too old.
+  LEDGER_ENTRY_TYPE_EXPIRATION = 3;
 }
 
 // One row of an account's transaction history. Entries are append-only.
@@ -19,12 +21,13 @@ message LedgerEntry {
   uint64 organization_id = 2;
   // Identifies one balance among the organization's accounts, e.g. "seer".
   string account_id = 3;
-  // Signed: deposits are positive, withdrawals are negative.
+  // Signed: deposits are positive, withdrawals and expirations are negative.
   int64 amount_cents = 4;
   LedgerEntryType entry_type = 5;
   // The invoice that shows the entry to the customer: for a deposit, the
   // invoice that pays for it; for a withdrawal, the invoice that carries the
-  // credit-only usage it pays for.
+  // credit-only usage it pays for; for an expiration, the usage invoice that
+  // shows the expired balance.
   uint64 invoice_id = 6;
   google.protobuf.Timestamp date_added = 7;
   optional string description = 8;

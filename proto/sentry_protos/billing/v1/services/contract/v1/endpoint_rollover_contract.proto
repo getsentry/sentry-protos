@@ -5,6 +5,7 @@ package sentry_protos.billing.v1.services.contract.v1;
 import "google/protobuf/timestamp.proto";
 import "sentry_protos/billing/v1/common/v1/address.proto";
 import "sentry_protos/billing/v1/common/v1/pending_change.proto";
+import "sentry_protos/billing/v1/services/contract/ledger/v1/ledger_expiration.proto";
 import "sentry_protos/billing/v1/services/contract/ledger/v1/ledger_withdrawal.proto";
 import "sentry_protos/billing/v1/services/contract/v1/invoice.proto";
 
@@ -47,6 +48,10 @@ message RolloverContractRequest {
   // new contract's term and billing day anchor to it, while its usage window still
   // starts now. Unset anchors the fresh term to now. Only valid with immediate.
   google.protobuf.Timestamp override_term_start_ts = 13;
+
+  // Balance that expires with the new invoice, taken after ledger_withdrawals.
+  // At most one per account_id. Written atomically with the invoice.
+  repeated sentry_protos.billing.v1.services.contract.ledger.v1.LedgerExpiration ledger_expirations = 14;
 }
 
 message RolloverContractResponse {
