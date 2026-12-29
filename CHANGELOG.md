@@ -1,3 +1,9 @@
+## 0.146.0
+
+### New Features ✨
+
+- (engagement) Define trial stop endpoint by @volokluev with @getsantry in [#590](https://github.com/getsentry/sentry-protos/pull/590)
+
 ## 0.145.0
 
 ### New Features ✨
