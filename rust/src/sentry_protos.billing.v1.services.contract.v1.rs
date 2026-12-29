@@ -1278,10 +1278,17 @@ pub struct RecordFailedChargeAttemptResponse {
 /// the 3D Secure payment that holds the lock can no longer be completed --
 /// releasing lets the customer start a new payment. See endpoint_claim_charge_lock.proto
 /// for the paired claim endpoint and the legacy column-name context.
-#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ReleaseChargeLockRequest {
     #[prost(uint64, tag = "1")]
     pub invoice_id: u64,
+    /// Release the lock only if it stores this payment. Set it only when the
+    /// payment can never succeed, such as after it is canceled. If absent, release
+    /// the lock only if it stores no payment.
+    #[prost(string, optional, tag = "2")]
+    pub external_payment_intent_id: ::core::option::Option<
+        ::prost::alloc::string::String,
+    >,
 }
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ReleaseChargeLockResponse {

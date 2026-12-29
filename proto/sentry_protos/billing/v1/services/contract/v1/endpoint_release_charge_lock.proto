@@ -9,6 +9,10 @@ package sentry_protos.billing.v1.services.contract.v1;
 // for the paired claim endpoint and the legacy column-name context.
 message ReleaseChargeLockRequest {
   uint64 invoice_id = 1;
+  // Release the lock only if it stores this payment. Set it only when the
+  // payment can never succeed, such as after it is canceled. If absent, release
+  // the lock only if it stores no payment.
+  optional string external_payment_intent_id = 2;
 }
 
 message ReleaseChargeLockResponse {
