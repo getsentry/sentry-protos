@@ -6,7 +6,7 @@ requires-python = ">=3.11"
 
 [dependency-groups]
 dev = [
-    "black==24.4.2",
+    "black==26.10.1",
     "grpc-stubs==1.53.0.5",
     "grpcio>=1.66,<2",
     "grpcio-tools>=1.66,<2",
