@@ -1,3 +1,9 @@
+## 0.144.0
+
+### New Features ✨
+
+- (billing) Associate Pay Now intents with the original invoice lease by @volokluev in [#585](https://github.com/getsentry/sentry-protos/pull/585)
+
 ## 0.143.0
 
 ### New Features ✨
