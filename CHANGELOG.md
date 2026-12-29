@@ -1,3 +1,9 @@
+## 0.145.0
+
+### New Features ✨
+
+- (engagement) Define trial extension endpoint by @volokluev with @getsantry in [#589](https://github.com/getsentry/sentry-protos/pull/589)
+
 ## 0.144.0
 
 ### New Features ✨
