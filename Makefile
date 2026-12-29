@@ -1,23 +1,26 @@
-# Makefile assumes that direnv is active, or that pip/python on PATH
-# is what you want to use.
+# Python targets run in the locked uv environment (.venv).
 
 # unstable protos are only included in local development and not part of release packages
 SENTRY_PROTOS_BUILD_UNSTABLE := 1
 
 .PHONY: update-venv
 update-venv:
-	pip install -r requirements.txt
+	uv sync --locked
+
+# Creates .venv and installs the git hooks
+.PHONY: setup
+setup: update-venv
+	uv run --locked pre-commit install
 
 # Python client targets
 .PHONY: build-py
 build-py:
-	pip install -r requirements.txt
-	SENTRY_PROTOS_BUILD_UNSTABLE=$(SENTRY_PROTOS_BUILD_UNSTABLE) python py/generate.py
+	SENTRY_PROTOS_BUILD_UNSTABLE=$(SENTRY_PROTOS_BUILD_UNSTABLE) uv run --locked python py/generate.py
 
 .PHONY: package-py
 package-py:
 	make build-py SENTRY_PROTO_BUILD_UNSTABLE=0
-	cd py && python -m build
+	cd py && uv build
 
 .PHONY: clean-py
 clean-py:
@@ -25,11 +28,11 @@ clean-py:
 	rm -rf ./py/sentry_protos
 	rm -rf ./py/sentry_protos.egg-info
 
-# Prefer this over bare `pip install -e ./py`. Lenient editable mode
+# Prefer this over bare `uv pip install -e ./py`. Lenient editable mode
 # (setuptools MetaPathFinder) breaks mypy package resolution.
 .PHONY: install-py-editable
 install-py-editable:
-	pip install -e ./py --config-settings editable_mode=strict
+	uv pip install -e ./py --config-settings editable_mode=strict
 
 # Rust client targets
 .PHONY: build-rust
@@ -74,11 +77,9 @@ ensure-protoc:
 
 .PHONY: docs
 docs: ensure-protoc
-	pip install sabledocs
 	protoc ./proto/sentry_protos/*/*/*.proto -I ./proto/ -o ./docs/descriptor.pb --include_source_info
-	cd docs && sabledocs
+	cd docs && uv run --locked --group docs sabledocs
 
 .PHONY: test-py
 test-py:
-	cd py && pip install -e . --config-settings editable_mode=strict
-	pytest py/tests/
+	PYTHONPATH=py uv run --locked pytest py/tests/
