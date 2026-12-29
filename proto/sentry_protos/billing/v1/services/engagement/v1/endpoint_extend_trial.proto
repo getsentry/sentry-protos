@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package sentry_protos.billing.v1.services.engagement.v1;
+
+import "sentry_protos/billing/v1/date.proto";
+
+message ExtendTrialRequest {
+  uint64 organization_id = 1;
+  sentry_protos.billing.v1.Date end_date = 2;
+
+  oneof scope {
+    string line_item_uid = 3;
+    string package_uid = 4;
+  }
+}
+
+message ExtendTrialResponse {
+  sentry_protos.billing.v1.Date previous_end_date = 1;
+  sentry_protos.billing.v1.Date end_date = 2;
+}
