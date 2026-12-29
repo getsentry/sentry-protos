@@ -9,7 +9,10 @@ on:
       - 'buf.gen.yaml'
       - 'build_rust/**'
       - '.python-version'
-      - 'devenv/config.ini'
+      - 'Makefile'
+      - 'pyproject.toml'
+      - 'uv.lock'
+      - 'py/**'
       - '.github/workflows/**'
 
 concurrency:
@@ -17,21 +20,6 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  python-version-sync:
-    name: python version sync check
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
-      - name: verify .python-version matches devenv/config.ini
-        run: |
-          pv=$(tr -d '[:space:]' < .python-version)
-          ini=$(awk -F= '/^python *=/ {gsub(/[[:space:]]/,"",$2); print $2; exit}' devenv/config.ini)
-          if [ "$pv" != "$ini" ]; then
-            echo "drift: .python-version=$pv devenv/config.ini=$ini" >&2
-            exit 1
-          fi
-          echo "ok: python pinned to $pv in both files"
-
   buf-checks:
     runs-on: ubuntu-latest
     steps:
@@ -95,20 +83,20 @@ jobs:
 
   codegen-python:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@ee0669bd1cc54295c223e0bb666b733df41de1c5 # v2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
+          persist-credentials: false
 
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          python-version-file: .python-version
+          version: '0.14.0'
 
       - name: build python bindings
-        run: |
-          pip install -r requirements.txt
-          make build-py
+        run: make build-py
 
       - name: run python tests/examples
-        run: |
-          make test-py
+        run: make test-py
