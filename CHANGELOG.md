@@ -1,3 +1,9 @@
+## 0.148.0
+
+### New Features ✨
+
+- (billing) List contract balances by expiry date by @hybrendan and @claude with @getsantry in [#594](https://github.com/getsentry/sentry-protos/pull/594)
+
 ## 0.147.0
 
 ### New Features ✨
