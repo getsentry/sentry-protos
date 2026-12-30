@@ -703,10 +703,24 @@ pub struct GetContractBalanceRequest {
     #[prost(message, optional, tag = "2")]
     pub effective_date: ::core::option::Option<super::super::super::Date>,
 }
+/// Credits that expire on the same day are held as one balance.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct GetContractBalanceResponse {
+pub struct BalanceByExpiry {
     #[prost(uint64, tag = "1")]
     pub balance_cents: u64,
+    /// First UTC day this credit is unavailable. Absent for permanent credit.
+    #[prost(message, optional, tag = "2")]
+    pub expires_at: ::core::option::Option<super::super::super::Date>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetContractBalanceResponse {
+    /// Sum of balances.
+    #[prost(uint64, tag = "1")]
+    pub balance_cents: u64,
+    /// Unspent credit by expiry date, in the order it is spent: earliest expiry
+    /// first, permanent credit last.
+    #[prost(message, repeated, tag = "2")]
+    pub balances: ::prost::alloc::vec::Vec<BalanceByExpiry>,
 }
 /// A grant with counter-grant chains collapsed into a single effective amount.
 /// Returned in drain priority order (end_date ASC, effective_amount ASC, grant_id ASC).
@@ -968,6 +982,8 @@ pub struct UpsertContractBalanceRequest {
     #[prost(int64, tag = "2")]
     pub amount_cents: i64,
     /// First UTC day this one-time credit is unavailable. Omit for permanent credit.
+    /// With a negative amount, removes only credit that expires on this day. Omit to
+    /// remove from any credit, earliest expiry first.
     #[prost(message, optional, tag = "5")]
     pub expires_at: ::core::option::Option<super::super::super::Date>,
     /// There may not be a previous contract if this is the first contract for the organization.

@@ -17,6 +17,8 @@ message UpsertContractBalanceRequest {
   }
 
   // First UTC day this one-time credit is unavailable. Omit for permanent credit.
+  // With a negative amount, removes only credit that expires on this day. Omit to
+  // remove from any credit, earliest expiry first.
   sentry_protos.billing.v1.Date expires_at = 5;
 }
 
