@@ -19,7 +19,7 @@ build-py:
 
 .PHONY: package-py
 package-py:
-	make build-py SENTRY_PROTO_BUILD_UNSTABLE=0
+	$(MAKE) build-py SENTRY_PROTOS_BUILD_UNSTABLE=0
 	cd py && uv build
 
 .PHONY: clean-py
