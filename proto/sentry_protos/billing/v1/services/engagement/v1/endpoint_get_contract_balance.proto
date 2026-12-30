@@ -11,6 +11,19 @@ message GetContractBalanceRequest {
   sentry_protos.billing.v1.Date effective_date = 2;
 }
 
-message GetContractBalanceResponse {
+// Credits that expire on the same day are held as one balance.
+message BalanceByExpiry {
   uint64 balance_cents = 1;
+
+  // First UTC day this credit is unavailable. Absent for permanent credit.
+  sentry_protos.billing.v1.Date expires_at = 2;
+}
+
+message GetContractBalanceResponse {
+  // Sum of balances.
+  uint64 balance_cents = 1;
+
+  // Unspent credit by expiry date, in the order it is spent: earliest expiry
+  // first, permanent credit last.
+  repeated BalanceByExpiry balances = 2;
 }
